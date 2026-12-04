@@ -22,7 +22,7 @@ mysql = MySQL(app)
 #Rutas Base
 @app.route("/")
 def index():
-    return "Hello world!"
+    return redirect(url_for("homeAdmin"))
 @app.route("/login")
 def login():
     return render_template("login.html")

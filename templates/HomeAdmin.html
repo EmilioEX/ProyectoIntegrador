@@ -1,0 +1,16 @@
+<!-- Heredamos la plantilla -->
+{% extends 'navbar_footer.html' %}
+    
+{% block title %}
+Panel de administrador
+{% endblock %}
+
+
+{% block content %}
+
+    {% include "PlantillaDatosPersonales.html" %}
+
+{% endblock %}
+
+<!-- {{ url_for('logout') }} -->
+
