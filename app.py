@@ -26,14 +26,9 @@ mysql = MySQL(app)
 #Rutas Base
 @app.route("/")
 def index():
-<<<<<<< HEAD
     return redirect(url_for("login"))
 
 @app.route("/login", methods=["GET", "POST"])
-=======
-    return redirect(url_for("homeAdmin"))
-@app.route("/login")
->>>>>>> main
 def login():
     if request.method == "POST": # iniciar sesión
         correo = request.form.get("correo")
