@@ -1,0 +1,20 @@
+{% extends 'navbar_footer.html' %}
+
+{% block content %}
+
+<h1 class="titulo">Iniciar sesión</h1>
+
+<form action="/login" method="post">
+    <md-outlined-text-field type="email" label="Correo electrónico" value="" placeholder="email@ejemplo.com"
+        required></md-outlined-text-field>
+    <br>
+    <md-outlined-text-field type="password" label="Contraseña" value="" placeholder="********"
+        required></md-outlined-text-field>
+    <br>
+    <md-filled-button>Iniciar sesión</md-filled-button>
+    <br>
+    <p>¿No tienes cuenta? <md-filled-button type="button"
+            onclick="window.location.href = '{{ url_for('register') }}';">Registrarse</md-filled-button></p>
+</form>
+
+{% endblock %}
