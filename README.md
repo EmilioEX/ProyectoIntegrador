@@ -11,6 +11,11 @@ Total: 2
 navbar_footer
 datos_personales
 
+nuevos:
+datos_contacto
+datos_seguridad
+datos_biomedicos
+
 
 ====== Recuento de Templates ======
 Total: 15
