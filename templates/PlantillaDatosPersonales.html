@@ -1,26 +1,97 @@
-
 <!-- Estilo para que aparezca centrado -->
 <div>
-    <button class="card bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff]">
-        <div class="card-body">
-            <img src="../static/images/perro1.jpg" alt="Perro1">
-            <h1 class="card-title justify-center">Agendar Cita</h1>
-            <p class="text-center">Revisar fechas disponibles</p>
-        </div>
-    </button>
-    <button class="card bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff]">
-        <div class="card-body">
-            <img src="../static/images/perro1.jpg" alt="Perro1">
-            <h1 class="card-title justify-center">Agendar Cita</h1>
-            <p class="text-center">Revisar fechas disponibles</p>
-        </div>
-    </button>
-    <button class="card bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff]">
-        <div class="card-body">
-            <img src="../static/images/perro1.jpg" alt="Perro1">
-            <h1 class="card-title justify-center">Agendar Cita</h1>
-            <p class="text-center">Revisar fechas disponibles</p>
-        </div>
-    </button>
+
+    <h1>
+        {% block titulo_formulario %}Datos personales{% endblock %}
+    </h1>
+
+    <form method="POST" action="{% block accion_formulario %}{% endblock %}">
+
+        <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Registrar usuario
+        </h2>
+
+        <!-- DATOS PERSONALES -->
+        <section>
+
+            <h2 class="text-2xl font-bold mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">Datos Personales
+            </h2>
+
+            <div>
+                <label>Nombre(s)</label>
+                <input type="text" name="nombre" placeholder="Nombre(s)...">
+            </div>
+
+            <div>
+                <label>Apellido Paterno</label>
+                <input type="text" name="apellido_paterno" placeholder="Apellido Paterno...">
+            </div>
+
+            <div>
+                <label>Apellido Materno</label>
+                <input type="text" name="apellido_materno" placeholder="Apellido Materno...">
+            </div>
+
+            <table style="display: flex">
+                <tr>
+                    <td>
+                        <md-outlined-text-field id="nombre-field" name="nombre" label="Nombre(s)"
+                            placeholder="Nombre(s)" required>
+                            <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar correo"
+                                onclick="const field = document.getElementById('correo-field'); field.value = ''; field.focus();">
+                                <md-icon>
+                                    <svg viewBox="0 0 24 24">
+                                        <path
+                                            d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                                    </svg>
+                                </md-icon>
+                            </md-icon-button>
+                        </md-outlined-text-field>
+                    </td>
+                </tr>
+            </table>
+
+
+        </section>
+
+
+        <!-- CONTACTO -->
+        <section>
+
+            <h2>Contacto</h2>
+
+            <div>
+                <label>Correo Electrónico</label>
+                <input type="email" name="correo" placeholder="ejemplo@gmail.com">
+            </div>
+
+            <div>
+                <label>Teléfono</label>
+                <input type="tel" name="telefono" placeholder="555 555 5555">
+            </div>
+
+        </section>
+
+
+        <!-- SEGURIDAD -->
+        <section>
+
+            <h2>Seguridad</h2>
+            <div>
+                <label>Contraseña</label>
+                <input type="password" name="contrasena">
+                <small>Mínimo de 8 caracteres</small>
+            </div>
+
+            <div>
+                <label>Verificar Contraseña</label>
+                <input type="password" name="verificar_contrasena">
+            </div>
+
+        </section>
+
+        <button type="submit">Registrarse</button>
+
+    </form>
 
 </div>

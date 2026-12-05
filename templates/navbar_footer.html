@@ -20,11 +20,65 @@
             --font-sans: "Quicksand", sans-serif;
         }
     </style>
+
+    <!-- Importamos los componentes de material -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script type="importmap">
+    {
+      "imports": {
+        "@material/web/": "https://esm.run/@material/web/"
+      }
+    }
+    </script>
+    <script type="module">
+        import '@material/web/all.js';
+        import { styles as typescaleStyles } from '@material/web/typography/md-typescale-styles.js';
+
+        document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
+    </script>
+    <style>
+        .login-theme {
+            --md-sys-color-primary: #a62b2b;
+            --md-sys-color-on-primary: #ffffff;
+            --md-sys-color-outline: #79747e;
+            --md-sys-color-on-surface: #1d1b20;
+            --md-sys-color-on-surface-variant: #49454f;
+            --md-ref-typeface-plain: 'Roboto', 'Quicksand', sans-serif;
+            --md-ref-typeface-brand: 'Roboto', 'Quicksand', sans-serif;
+
+            --md-outlined-text-field-outline-color: #79747e;
+            --md-outlined-text-field-hover-outline-color: #49454f;
+            --md-outlined-text-field-focus-outline-color: #a62b2b;
+            --md-outlined-text-field-focus-label-text-color: #a62b2b;
+            --md-outlined-text-field-caret-color: #a62b2b;
+            --md-outlined-text-field-container-shape: 4px;
+            --md-outlined-text-field-supporting-text-size: 0.72rem;
+
+            --md-filled-button-container-color: #a62b2b;
+            --md-filled-button-label-text-color: #ffffff;
+            --md-filled-button-container-height: 40px;
+            --md-filled-button-label-text-weight: 500;
+            --md-filled-button-label-text-size: 0.875rem;
+        }
+
+        .login-theme md-outlined-text-field {
+            width: 100%;
+        }
+
+        .login-theme md-filled-button {
+            flex: 1;
+            min-width: 120px;
+        }
+    </style>
 </head>
 
+<<<<<<< HEAD
 
 
 <body style="font-family: 'Quicksand', sans-serif;" class="bg-[#C3C3C3]">
+=======
+<body style="font-family: 'Quicksand', sans-serif;" class="bg-[#C3C3C3] min-h-screen flex flex-col">
+>>>>>>> de6103a (Avance)
 
 <!--  ["#fffcf2","#ccc5b9","#403d39","#252422","#eb5e28"]  -->
 
@@ -42,23 +96,27 @@
         <!-- De último tenemos la parte derecha, end -->
         <div class="navbar-end">
             <!-- La cual va a utilizar un boton para salir de la sesión -->
-            <a class="btn btn-ghost btn-circle border-none shadow-none text-[#fffcf2] hover:bg-[#cbeef3] hover:text-[#dd2d4a]">
-            <!-- Contiene un icono de salida -->
-            <div class="indicator">
-                <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2"/>
-                </svg>
-            </div>
+            <a href="{{ url_for('logout') }}"
+                class="btn btn-ghost btn-circle border-none shadow-none text-[#fffcf2] hover:bg-[#cbeef3] hover:text-[#dd2d4a]">
+                <!-- Contiene un icono de salida -->
+                <div class="indicator">
+                    <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
+                    </svg>
+                </div>
             </a>
         </div>
     </div>
     <!-- Fin Navbar -->
 
 
-    <div>
-    <!-- Contenido de las diferentes plantillas -->
-     <main class="w-[90%] mx-auto my-6 border-2 border-[#dd2d4a] bg-[#ffffff] rounded-lg p-6 min-h-[75vh]">
-        {% block content %}
+    <div class="flex-1 flex flex-col">
+        <!-- Contenido de las diferentes plantillas -->
+        <main
+            class="{% block main_class %}w-[90%] mx-auto my-6 border-2 border-[#dd2d4a] bg-[#ffffff] rounded-lg p-6 min-h-[75vh]{% endblock %}">
+            {% block content %}
 
 
         {% endblock %}
