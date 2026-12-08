@@ -32,9 +32,9 @@ def index():
 def login():
     if request.method == "POST": # iniciar sesión
         correo = request.form.get("correo")
-        contraseña = request.form.get("comtraseña")
+        contraseña = request.form.get("contraseña")
         cursor = mysql.connection.cursor()
-        sql = "select u.id_usuario, concat(u.nombre, ' ', u.apellido_p, ' ', u.apellido_m) as nombre_completo, u.password_hash, u.id_rol, r.nombre as nombre_rol from usuarios as u inner join roles as r on u.id_rol = r.id_rol where correo = %s"
+        sql = "select u.id, concat(u.nombre, ' ', u.apellido_p, ' ', u.apellido_m) as nombre_completo, u.password_hash, u.id_rol, r.nombre as nombre_rol from usuarios as u inner join roles as r on u.id_rol = r.id_rol where correo = %s"
         cursor.execute(sql, (correo,))
         usuario = cursor.fetchone()
         if usuario and check_password_hash(usuario[5], contraseña): # si el usuario está registrado
@@ -55,6 +55,8 @@ def login():
 
 @app.route("/register")
 def register():
+    if request.method == "POST":
+        pass
     return render_template("register.html")
 
 
