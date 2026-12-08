@@ -4,7 +4,8 @@ from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_mysqldb import MySQL
 import os
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
+import re
 
 load_dotenv()
 
@@ -42,21 +43,80 @@ def login():
             session["nombre"] = usuario[1]
             session["rol"] = usuario[4]
             match session["rol"]:
-                case "Administrador":
+                case "administrador":
                     return redirect(url_for("admin"))
-                case "Paciente":
+                case "usuario":
                     return redirect(url_for("homeUsuario"))
-                case "Médico":
+                case "medico":
                     return redirect(url_for("homeMedico"))
                 case _: # si no existe el rol, no hacer nada, se volverá a cargar el login
-                    flash("Este usuario no tiene u")
-                    pass
+                    flash("Este usuario no tiene rol asignado.")
     return render_template("login.html")
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        pass
+        nombre = request.form.get("nombre")
+        apellido_p = request.form.get("apellido_p")
+        apellido_m = request.form.get("apellido_m")
+        fecha_nacimiento = request.form.get("fecha_nacimiento")
+        correo = request.form.get("correo")
+        telefono = request.form.get("telefono")
+        contraseña1 = request.form.get("contraseña1")
+        contraseña2 = request.form.get("contraseña2")
+
+        # Regular expressions para validar esos campos
+        regexSoloLetras = r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$"
+        regexSoloNumeros = r"^\d+$"
+        regexContraseña = r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$"
+
+        # Validar los campos
+        # Validar que el nombre y apellidos solo tenga letras
+        if not re.search(regexSoloLetras, nombre):
+            flash("El nombre solo debe tener letras.")
+            return redirect(url_for("register"))
+        if not re.search(regexSoloLetras, apellido_p):
+            flash("El apellido paterno solo debe tener letras.")
+            return redirect(url_for("register"))
+        if not re.search(regexSoloLetras, apellido_m):
+            flash("El apelido materno solo debe tener letras.")
+            return redirect(url_for("register"))
+
+        # Validar el teléfono
+        if len(telefono) == 10:
+            if not re.search(regexSoloNumeros, telefono):
+                flash("Solo se permiten números en el teléfono.")
+                return redirect(url_for("register"))
+        else:
+            flash("El teléfono debe tener exactamente 10 números.")
+            return redirect(url_for("register"))
+        
+        # Validar la contraseña
+        if contraseña1 == contraseña2:
+            if not re.search(regexContraseña, contraseña1):
+                flash("La contraseña debe tener mínimo una mayúscula, una minúscula, un número y un carácter especial.")
+                return redirect(url_for("register"))
+        else:
+            flash("Las contraseñas no coinciden.")
+            return redirect(url_for("register"))
+
+        # Si se validaron bien los datos, proceder al registro
+        password_hash = generate_password_hash(contraseña1)
+        cursor = mysql.connection.cursor()
+        sql = "select id from usuarios where correo = %s"
+        cursor.execute(sql, (correo,))
+        if cursor.fetchone():
+            cursor.close()
+            flash("Este usuario ya está registrado.")
+            return redirect(url_for("register"))
+        sql = "insert into usuarios (nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono, password_hash, id_rol) values (%s, %s, %s, %s, %s, %s, %s, %s)"
+        params = (nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono, password_hash, 2) # insertar usuario nuevo
+        cursor.execute(sql, params)
+        mysql.connection.commit()
+        cursor.close()
+        flash("Usuario registrado exitosamente.")
+        return redirect(url_for("login"))
+
     return render_template("register.html")
 
 
