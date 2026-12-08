@@ -1,97 +1,145 @@
-<!-- Estilo para que aparezca centrado -->
-<div>
 
-    <h1>
-        {% block titulo_formulario %}Datos personales{% endblock %}
-    </h1>
+<div class="min-h-screen w-full bg-white px-6 py-8 md:px-12">
 
-    <form method="POST" action="{% block accion_formulario %}{% endblock %}">
+    <main class="max-w-6xl mx-auto">
 
-        <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
-            Registrar usuario
-        </h2>
+        <!-- TÍTULO -->
+        <h1 class="text-[32px] font-bold text-[#880d1e] mb-6">
+            {% block titulo_formulario %}Datos personales{% endblock %}
+        </h1>
 
-        <!-- DATOS PERSONALES -->
-        <section>
+        <form method="POST" action="{% block accion_formulario %}{% endblock %}">
 
-            <h2 class="text-2xl font-bold mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">Datos Personales
-            </h2>
+            <!-- DATOS PERSONALES -->
+            <section class="mb-7">
 
-            <div>
-                <label>Nombre(s)</label>
-                <input type="text" name="nombre" placeholder="Nombre(s)...">
-            </div>
+                <h2 class="text-[21px] font-bold text-gray-800 mb-4">
+                    Datos personales
+                </h2>
 
-            <div>
-                <label>Apellido Paterno</label>
-                <input type="text" name="apellido_paterno" placeholder="Apellido Paterno...">
-            </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-            <div>
-                <label>Apellido Materno</label>
-                <input type="text" name="apellido_materno" placeholder="Apellido Materno...">
-            </div>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text text-[15px]">Nombre(s)</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="nombre"
+                            placeholder="Nombre(s)..."
+                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+                    </div>
 
-            <table style="display: flex">
-                <tr>
-                    <td>
-                        <md-outlined-text-field id="nombre-field" name="nombre" label="Nombre(s)"
-                            placeholder="Nombre(s)" required>
-                            <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar correo"
-                                onclick="const field = document.getElementById('correo-field'); field.value = ''; field.focus();">
-                                <md-icon>
-                                    <svg viewBox="0 0 24 24">
-                                        <path
-                                            d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
-                                    </svg>
-                                </md-icon>
-                            </md-icon-button>
-                        </md-outlined-text-field>
-                    </td>
-                </tr>
-            </table>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text text-[15px]">Apellido paterno</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="apellido_paterno"
+                            placeholder="Apellido paterno..."
+                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+                    </div>
 
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text text-[15px]">Apellido materno</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="apellido_materno"
+                            placeholder="Apellido materno..."
+                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+                    </div>
 
-        </section>
+                </div>
+            </section>
 
+            <!-- CONTACTO -->
+            <section class="mb-7">
 
-        <!-- CONTACTO -->
-        <section>
+                <h2 class="text-[21px] font-bold text-gray-800 mb-4">
+                    Contacto
+                </h2>
 
-            <h2>Contacto</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-            <div>
-                <label>Correo Electrónico</label>
-                <input type="email" name="correo" placeholder="ejemplo@gmail.com">
-            </div>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text text-[15px]">Correo electrónico</span>
+                        </label>
+                        <input
+                            type="email"
+                            name="correo"
+                            placeholder="ejemplo@gmail.com"
+                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+                    </div>
 
-            <div>
-                <label>Teléfono</label>
-                <input type="tel" name="telefono" placeholder="555 555 5555">
-            </div>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text text-[15px]">Teléfono</span>
+                        </label>
+                        <input
+                            type="tel"
+                            name="telefono"
+                            placeholder="555 555 5555"
+                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+                    </div>
 
-        </section>
+                </div>
+            </section>
 
+            <!-- SEGURIDAD -->
+            <section class="mb-7">
 
-        <!-- SEGURIDAD -->
-        <section>
+                <h2 class="text-[21px] font-bold text-gray-800 mb-4">
+                    Seguridad
+                </h2>
 
-            <h2>Seguridad</h2>
-            <div>
-                <label>Contraseña</label>
-                <input type="password" name="contrasena">
-                <small>Mínimo de 8 caracteres</small>
-            </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-            <div>
-                <label>Verificar Contraseña</label>
-                <input type="password" name="verificar_contrasena">
-            </div>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text text-[15px]">Contraseña</span>
+                        </label>
+                        <input
+                            type="password"
+                            name="contrasena"
+                            placeholder=""
+                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
 
-        </section>
+                        <span class="text-[11.5px] text-gray-500 mt-2">
+                            Mínimo de 8 caracteres
+                        </span>
+                    </div>
 
-        <button type="submit">Registrarse</button>
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text text-[15px]">Verificar contraseña</span>
+                        </label>
+                        <input
+                            type="password"
+                            name="verificar_contrasena"
+                            placeholder=""
+                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+                    </div>
 
-    </form>
+                </div>
+            </section>
 
+            <!-- ROL Y REGISTRO -->
+            <section class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-5 pt-2">
+
+                <button
+                    type="submit"
+                    class="btn bg-[#9E312D] hover:bg-[#880d1e] text-white border-none rounded-full px-7 w-full sm:w-auto">
+
+                    Registrarse
+
+                </button>
+
+            </section>
+
+        </form>
+    </main>
 </div>
