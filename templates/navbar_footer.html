@@ -111,6 +111,22 @@
 
 
     <div class="flex-1 flex flex-col">
+
+        {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+        {% for mensaje in mensajes %}
+        <div role="alert" class="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                class="stroke-current text-info h-6 w-6 shrink-0">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span>{{ mensaje }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
         <!-- Contenido de las diferentes plantillas -->
         <main
             class="{% block main_class %}w-[90%] mx-auto my-6 border-2 border-[#dd2d4a] bg-[#ffffff] rounded-lg p-6 min-h-[75vh]{% endblock %}">
