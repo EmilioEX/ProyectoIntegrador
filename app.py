@@ -32,25 +32,28 @@ def index():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST": # iniciar sesión
-        correo = request.form.get("correo")
-        contraseña = request.form.get("contraseña")
+        correo = request.form.get("correo", "")
+        contraseña = request.form.get("contraseña") or request.form.get("contrasena") or ""
         cursor = mysql.connection.cursor()
         sql = "select u.id, concat(u.nombre, ' ', u.apellido_p, ' ', u.apellido_m) as nombre_completo, u.password_hash, u.id_rol, r.nombre as nombre_rol from usuarios as u inner join roles as r on u.id_rol = r.id_rol where correo = %s"
         cursor.execute(sql, (correo,))
         usuario = cursor.fetchone()
-        if usuario and check_password_hash(usuario[5], contraseña): # si el usuario está registrado
+        cursor.close()
+        if usuario and contraseña and check_password_hash(usuario[2], contraseña): # si el usuario está registrado
             session["id_usuario"] = usuario[0]
             session["nombre"] = usuario[1]
             session["rol"] = usuario[4]
             match session["rol"]:
                 case "administrador":
-                    return redirect(url_for("admin"))
+                    return redirect(url_for("homeAdmin"))
                 case "usuario":
                     return redirect(url_for("homeUsuario"))
                 case "medico":
                     return redirect(url_for("homeMedico"))
                 case _: # si no existe el rol, no hacer nada, se volverá a cargar el login
                     flash("Este usuario no tiene rol asignado.")
+        else:
+            flash("Correo o contraseña incorrectos.")
     return render_template("login.html")
 
 @app.route("/register", methods=["GET", "POST"])
@@ -123,7 +126,7 @@ def register():
 #Rutas para el usuario
 @app.route("/home/usuario")
 def homeUsuario():
-    if session.get("id_usuario") and session.get("rol") == "Paciente":
+    if session.get("id_usuario") and session.get("rol") == "usuario":
         return render_template("HomeUsuario.html")
     return "Acceso denegado.", 403
 
@@ -144,7 +147,7 @@ def registrarCitaFamiliar():
 #Rutas para el médico
 @app.route("/home/medico")
 def homeMedico():
-    if session.get("id_usuario") and session.get("rol") == "Médico":
+    if session.get("id_usuario") and session.get("rol") == "medico":
         return render_template("HomeMedico.html")
     return "Acceso denegado.", 403
     
@@ -162,7 +165,7 @@ def modificarDatosMedico():
 # Rutas para el admin
 @app.route("/home/admin")
 def homeAdmin():
-    if session.get("id_usuario") and session.get("rol") == "Administrador":
+    if session.get("id_usuario") and session.get("rol") == "administrador":
         return render_template("HomeAdmin.html")
     return "Acceso denegado.", 403
     
