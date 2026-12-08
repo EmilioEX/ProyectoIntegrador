@@ -1,0 +1,107 @@
+{% extends 'navbar_footer.html' %}
+
+{% block title %}Iniciar Sesión - Hospital BuenaVista{% endblock %}
+
+
+{% block main_class %}flex-1 w-full max-w-6xl mx-auto px-6 py-10 flex items-center justify-center{% endblock %}
+
+{% block content %}
+
+<script>
+    const botonLogout = document.getElementById("boton_logout");
+    if (botonLogout) {
+        console.log("si se encontró el botón");
+        botonLogout.hidden = true; // esconder botón de cerrar sesión, ya que en el login no será necesario
+    }
+    else {
+        console.error("no se encontró el botón");
+    }
+</script>
+
+<div class="login-theme w-full flex flex-col md:flex-row items-center justify-center gap-12 lg:gap-24">
+
+    <!-- Tarjeta izquierda: Bienvenida -->
+    <section
+        class="bg-white rounded-[28px] w-full max-w-[390px] px-10 py-12 flex flex-col items-center text-center shadow-sm">
+        <div class="w-44 h-44 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8">
+            <svg class="w-24 h-24 text-black" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+                <g transform="rotate(45 50 50)">
+                    <!-- Émbolo superior -->
+                    <rect x="37" y="10" width="26" height="6" rx="1" />
+                    <rect x="46" y="16" width="8" height="10" />
+                    <!-- Brida / cuello -->
+                    <rect x="32" y="25" width="36" height="6" rx="1" />
+                    <!-- Cuerpo de la jeringa -->
+                    <rect x="38" y="31" width="24" height="36" fill="none" stroke="currentColor" stroke-width="6" />
+                    <!-- Marcas de medición -->
+                    <rect x="50" y="39" width="9" height="4.5" />
+                    <rect x="50" y="48" width="9" height="4.5" />
+                    <rect x="50" y="57" width="9" height="4.5" />
+                    <!-- Boquilla y aguja -->
+                    <rect x="43" y="69" width="14" height="7" rx="1" />
+                    <polygon points="47.5,75 52.5,75 52.5,89 47.5,94" />
+                </g>
+            </svg>
+        </div>
+
+        <h1 class="text-3xl font-bold text-black leading-snug">
+            Bienvenido a nuestro<br>Banco de Sangre
+        </h1>
+        <p class="mt-2 text-sm font-semibold text-neutral-600">
+            Cada gota cuenta
+        </p>
+    </section>
+
+    <!-- Tarjeta derecha: Formulario de Inicio de Sesión -->
+    <section class="bg-white rounded-[20px] w-full max-w-[360px] px-7 py-8 shadow-sm">
+        <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Iniciar Sesión
+        </h2>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="mb-4 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-[#a62b2b]">
+            {% for message in messages %}
+            <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="post" class="flex flex-col gap-5">
+            <md-outlined-text-field id="correo-field" name="correo" type="email" label="Correo Electrónico"
+                placeholder="ejemplo@gmail.com" required>
+                <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar correo"
+                    onclick="const field = document.getElementById('correo-field'); field.value = ''; field.focus();">
+                    <md-icon>
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                    </md-icon>
+                </md-icon-button>
+            </md-outlined-text-field>
+
+            <md-outlined-text-field id="contrasena-field" name="contrasena" type="password" label="Contraseña"
+                placeholder="********" minlength="8" supporting-text="Mínimo de 8 caracteres" required>
+                <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar contraseña"
+                    onclick="const field = document.getElementById('contrasena-field'); field.value = ''; field.focus();">
+                    <md-icon>
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                    </md-icon>
+                </md-icon-button>
+            </md-outlined-text-field>
+
+            <div class="flex items-center justify-between gap-3 mt-3">
+                <md-filled-button type="submit">Iniciar Sesión</md-filled-button>
+                <span class="text-sm font-medium text-neutral-800 select-none">ó</span>
+                <md-filled-button type="button" href="{{ url_for('register') }}">Registrarse</md-filled-button>
+            </div>
+        </form>
+    </section>
+
+</div>
+{% endblock %}
