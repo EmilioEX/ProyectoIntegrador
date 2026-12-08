@@ -6,6 +6,18 @@
 {% block main_class %}flex-1 w-full max-w-6xl mx-auto px-6 py-10 flex items-center justify-center{% endblock %}
 
 {% block content %}
+
+<script>
+    const botonLogout = document.getElementById("boton_logout");
+    if (botonLogout) {
+        console.log("si se encontró el botón");
+        botonLogout.hidden = true; // esconder botón de cerrar sesión, ya que en el login no será necesario
+    }
+    else {
+        console.error("no se encontró el botón");
+    }
+</script>
+
 <div class="login-theme w-full flex flex-col md:flex-row items-center justify-center gap-12 lg:gap-24">
 
     <!-- Tarjeta izquierda: Bienvenida -->
