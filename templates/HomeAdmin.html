@@ -1,14 +1,83 @@
 <!-- Heredamos la plantilla -->
 {% extends 'navbar_footer.html' %}
-    
-{% block title %}
-Panel de administrador
-{% endblock %}
 
 
 {% block content %}
+    <div class="navbar border-none shadow-none text-neutral-content">
+        <div class="navbar-start">
+            <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                    Banco de Sangre
+            </h2>
+        </div>
+        <div class="navbar-end">
+            <h2 class="text-2xl font-bold text-[#000000] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                    Bienvenido {nombre de usuario}!
+            </h2>
+        </div>
+    </div>
 
-    {% include "PlantillaDatosPersonales.html" %}
+    <div class="login-theme w-full h-170 size-full flex flex-col md:flex-row items-center justify-center gap-12 lg:gap-24">
+
+    <a href="{{ url_for('homeMedico') }}">
+    <section
+        class="card flex flex-col items-center max-w-[390px] h-[450px] rounded-[28px] 
+            bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff] 
+            items-center justify-center">
+        <div class="w-44 h-44 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-black">
+            <svg class="w-23 h-47 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M16 10c0-.55228-.4477-1-1-1h-3v2h3c.5523 0 1-.4477 1-1Z"/>
+                <path d="M13 15v-2h2c1.6569 0 3-1.3431 3-3 0-1.65685-1.3431-3-3-3h-2.256c.1658-.46917.256-.97405.256-1.5 0-.51464-.0864-1.0091-.2454-1.46967C12.8331 4.01052 12.9153 4 13 4h7c.5523 0 1 .44772 1 1v9c0 .5523-.4477 1-1 1h-2.5l1.9231 4.6154c.2124.5098-.0287 1.0953-.5385 1.3077-.5098.2124-1.0953-.0287-1.3077-.5385L15.75 16l-1.827 4.3846c-.1825.438-.6403.6776-1.0889.6018.1075-.3089.1659-.6408.1659-.9864v-2.6002L14 15h-1ZM6 5.5C6 4.11929 7.11929 3 8.5 3S11 4.11929 11 5.5 9.88071 8 8.5 8 6 6.88071 6 5.5Z"/>
+                <path d="M15 11h-4v9c0 .5523-.4477 1-1 1-.55228 0-1-.4477-1-1v-4H8v4c0 .5523-.44772 1-1 1s-1-.4477-1-1v-6.6973l-1.16797 1.752c-.30635.4595-.92722.5837-1.38675.2773-.45952-.3063-.5837-.9272-.27735-1.3867l2.99228-4.48843c.09402-.14507.2246-.26423.37869-.34445.11427-.05949.24148-.09755.3763-.10887.03364-.00289.06747-.00408.10134-.00355H15c.5523 0 1 .44772 1 1 0 .5523-.4477 1-1 1Z"/>
+            </svg>
+
+        </div>
+
+        <h1 class="text-3xl font-bold leading-snug">
+            Historial del Usuario<br>
+        </h1>
+        <p class="mt-2 text-sm font-semibold">
+            Ver el historial de citas del usuario
+        </p>
+    </section>
+    </a>
+    <a href="{{ url_for('homeMedico') }}">
+    <section
+        class="card flex flex-col items-center max-w-[390px] h-[450px] rounded-[28px] 
+            bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff] 
+            items-center justify-center">
+        <div class="w-44 h-44 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-black">
+            <svg class="w-23 h-47" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-3 5h3m-6 0h.01M12 16h3m-6 0h.01M10 3v4h4V3h-4Z"/>
+            </svg>
+        </div>
+
+        <h1 class="text-3xl font-bold leading-snug">
+            Historial General
+        </h1>
+        <p class="mt-2 text-sm font-semibold">
+            Ver el historial general
+        </p>
+    </section>
+    </a><a href="{{ url_for('homeMedico') }}">
+    <section
+        class="card flex flex-col items-center max-w-[390px] h-[450px] rounded-[28px] 
+            bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff] 
+            items-center justify-center">
+        <div class="w-44 h-44 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-[#000000]">
+            <svg class="w-23 h-47" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" d="M5 8a4 4 0 1 1 7.796 1.263l-2.533 2.534A4 4 0 0 1 5 8Zm4.06 5H7a4 4 0 0 0-4 4v1a2 2 0 0 0 2 2h2.172a2.999 2.999 0 0 1-.114-1.588l.674-3.372a3 3 0 0 1 .82-1.533L9.06 13Zm9.032-5a2.907 2.907 0 0 0-2.056.852L9.967 14.92a1 1 0 0 0-.273.51l-.675 3.373a1 1 0 0 0 1.177 1.177l3.372-.675a1 1 0 0 0 .511-.273l6.07-6.07a2.91 2.91 0 0 0-.944-4.742A2.907 2.907 0 0 0 18.092 8Z" clip-rule="evenodd"/>
+            </svg>
+        </div>
+
+        <h1 class="text-3xl font-bold leading-snug">
+            Modificar Datos
+        </h1>
+        <p class="mt-2 text-sm font-semibold">
+            Modificar los datos asociados al administrador
+        </p>
+    </section>
+    </a>
+    </div>
 
 {% endblock %}
 
