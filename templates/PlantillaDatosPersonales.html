@@ -1,24 +1,13 @@
-<<<<<<< HEAD
 
 <div class="min-h-screen w-full bg-white px-6 py-8 md:px-12">
-=======
-<!-- Estilo para que aparezca centrado -->
-<div>
->>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
 
     <main class="max-w-6xl mx-auto">
 
         <!-- TÍTULO -->
         <h1 class="text-[32px] font-bold text-[#880d1e] mb-6">
-            {% block titulo_formulario %}Datos personales{% endblock %}
+            {% block titulo_formulario %}{{ titulo_formulario | default('Datos personales') }}{% endblock %}
         </h1>
 
-<<<<<<< HEAD
-        <form method="POST" action="{% block accion_formulario %}{% endblock %}">
-
-            <!-- DATOS PERSONALES -->
-            <section class="mb-7">
-=======
         <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
             Registrar usuario
         </h2>
@@ -28,7 +17,6 @@
 
             <h2 class="text-2xl font-bold mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">Datos Personales
             </h2>
->>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
 
                 <h2 class="text-[21px] font-bold text-gray-800 mb-4">
                     Datos personales
@@ -45,20 +33,10 @@
                             name="nombre"
                             placeholder="Nombre(s)..."
                             class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+                        </input>
                     </div>
+                </div>
 
-<<<<<<< HEAD
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text text-[15px]">Apellido paterno</span>
-                        </label>
-                        <input
-                            type="text"
-                            name="apellido_paterno"
-                            placeholder="Apellido paterno..."
-                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
-                    </div>
-=======
             <table style="display: flex">
                 <tr>
                     <td>
@@ -78,8 +56,7 @@
                 </tr>
             </table>
 
->>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
-
+                <div>
                     <div class="form-control">
                         <label class="label">
                             <span class="label-text text-[15px]">Apellido materno</span>
@@ -92,7 +69,7 @@
                     </div>
 
                 </div>
-            </section>
+        </section>
 
             <!-- CONTACTO -->
             <section class="mb-7">
@@ -162,27 +139,7 @@
                             placeholder=""
                             class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
                     </div>
-
-<<<<<<< HEAD
                 </div>
             </section>
-
-            <!-- ROL Y REGISTRO -->
-            <section class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-5 pt-2">
-
-                <button
-                    type="submit"
-                    class="btn bg-[#9E312D] hover:bg-[#880d1e] text-white border-none rounded-full px-7 w-full sm:w-auto">
-
-                    Registrarse
-
-                </button>
-
-            </section>
-
-        </form>
     </main>
 </div>
-=======
-</div>
->>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
