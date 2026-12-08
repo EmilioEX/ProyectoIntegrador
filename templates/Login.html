@@ -58,16 +58,6 @@
             Iniciar Sesión
         </h2>
 
-        {% with messages = get_flashed_messages() %}
-        {% if messages %}
-        <div class="mb-4 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-[#a62b2b]">
-            {% for message in messages %}
-            <p>{{ message }}</p>
-            {% endfor %}
-        </div>
-        {% endif %}
-        {% endwith %}
-
         <form action="{{ url_for('login') }}" method="post" class="flex flex-col gap-5">
             <md-outlined-text-field id="correo-field" name="correo" type="email" label="Correo Electrónico"
                 placeholder="ejemplo@gmail.com" required>
@@ -82,7 +72,7 @@
                 </md-icon-button>
             </md-outlined-text-field>
 
-            <md-outlined-text-field id="contrasena-field" name="contrasena" type="password" label="Contraseña"
+            <md-outlined-text-field id="contrasena-field" name="contraseña" type="password" label="Contraseña"
                 placeholder="********" minlength="8" supporting-text="Mínimo de 8 caracteres" required>
                 <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar contraseña"
                     onclick="const field = document.getElementById('contrasena-field'); field.value = ''; field.focus();">
