@@ -1,0 +1,57 @@
+{% extends 'navbar_footer.html' %}
+
+
+{% block content %}
+    <div class="navbar border-none shadow-none text-neutral-content">
+        <div class="navbar-start">
+            <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                    Administración de usuarios
+            </h2>
+        </div>
+        <!-- 
+        <div class="navbar-end">
+            <h2 class="text-2xl font-bold text-[#000000] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                    Bienvenido {nombre de usuario}!
+            </h2>
+        </div>
+         -->
+    </div>
+    {% for usuario in listUsers %}
+    <div class="flex w-full flex-col lg:flex-row">
+            <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">Usuarios Registrados</h2>
+    </div>
+    <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+        <table class="table">
+            <thead class="text-center">
+                <tr>
+                    <td>ID</td>
+                    <td>Nombre</td>
+                    <td>Apellido Paterno</td>
+                    <td>Apellido Materno</td>
+                    <td>Correo</td>
+                    <td>Rol</td>
+                    <td>Acciones</td>
+                </tr>
+            </thead>
+            <tbody class="text-center">
+                <tr>
+                    <td>{ usuario[0] }</td>
+                    <td>{ usuario[1] }</td>
+                    <td>{ usuario[2] }</td>
+                    <td>{ usuario[3] }</td>
+                    <td>{ usuario[4] }</td>
+                    <td>{ usuario[5] }</td>
+                    <td>
+                        boton
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">No hay usuarios Registrados</h2>
+    {% endfor %}
+
+{% endblock %}
+
+
