@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 
 <div class="min-h-screen w-full bg-white px-6 py-8 md:px-12">
+=======
+<!-- Estilo para que aparezca centrado -->
+<div>
+>>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
 
     <main class="max-w-6xl mx-auto">
 
@@ -8,10 +13,22 @@
             {% block titulo_formulario %}Datos personales{% endblock %}
         </h1>
 
+<<<<<<< HEAD
         <form method="POST" action="{% block accion_formulario %}{% endblock %}">
 
             <!-- DATOS PERSONALES -->
             <section class="mb-7">
+=======
+        <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Registrar usuario
+        </h2>
+
+        <!-- DATOS PERSONALES -->
+        <section>
+
+            <h2 class="text-2xl font-bold mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">Datos Personales
+            </h2>
+>>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
 
                 <h2 class="text-[21px] font-bold text-gray-800 mb-4">
                     Datos personales
@@ -30,6 +47,7 @@
                             class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
                     </div>
 
+<<<<<<< HEAD
                     <div class="form-control">
                         <label class="label">
                             <span class="label-text text-[15px]">Apellido paterno</span>
@@ -40,6 +58,27 @@
                             placeholder="Apellido paterno..."
                             class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
                     </div>
+=======
+            <table style="display: flex">
+                <tr>
+                    <td>
+                        <md-outlined-text-field id="nombre-field" name="nombre" label="Nombre(s)"
+                            placeholder="Nombre(s)" required>
+                            <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar correo"
+                                onclick="const field = document.getElementById('correo-field'); field.value = ''; field.focus();">
+                                <md-icon>
+                                    <svg viewBox="0 0 24 24">
+                                        <path
+                                            d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                                    </svg>
+                                </md-icon>
+                            </md-icon-button>
+                        </md-outlined-text-field>
+                    </td>
+                </tr>
+            </table>
+
+>>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
 
                     <div class="form-control">
                         <label class="label">
@@ -124,6 +163,7 @@
                             class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
                     </div>
 
+<<<<<<< HEAD
                 </div>
             </section>
 
@@ -143,3 +183,6 @@
         </form>
     </main>
 </div>
+=======
+</div>
+>>>>>>> 934e6507da259e2f01f62a1938ace5da58e7dcff
