@@ -1,145 +1,220 @@
 
-<div class="min-h-screen w-full bg-white px-6 py-8 md:px-12">
+<div class="login-theme w-full max-w-6xl mx-auto px-4 py-6 md:px-10">
 
-    <main class="max-w-6xl mx-auto">
-
-        <!-- TÍTULO -->
-        <h1 class="text-[32px] font-bold text-[#880d1e] mb-6">
-            {% block titulo_formulario %}{{ titulo_formulario | default('Datos personales') }}{% endblock %}
-        </h1>
-
-        <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
-            {{ encabezado_formulario | default('Registrar usuario') }}
-        </h2>
+    <form method="POST">
 
         <!-- DATOS PERSONALES -->
-        <section>
+        <section class="mb-8">
 
-            <h2 class="text-2xl font-bold mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">Datos Personales
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Datos Personales
             </h2>
 
-                <h2 class="text-[21px] font-bold text-gray-800 mb-4">
-                    Datos personales
-                </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- NOMBRE -->
+                <md-outlined-text-field
+                    id="nombre-field"
+                    name="nombre"
+                    label="Nombre(s)"
+                    placeholder="Nombre(s)..."
+                    value="{{ usuario.nombre if usuario is defined else '' }}"
+                    required>
 
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text text-[15px]">Nombre(s)</span>
-                        </label>
-                        <input
-                            type="text"
-                            name="nombre"
-                            placeholder="Nombre(s)..."
-                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
-                        </input>
-                    </div>
-                </div>
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar nombre"
+                        onclick="const field = document.getElementById('nombre-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
 
-            <table style="display: flex">
-                <tr>
-                    <td>
-                        <md-outlined-text-field id="nombre-field" name="nombre" label="Nombre(s)"
-                            placeholder="Nombre(s)" required>
-                            <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar correo"
-                                onclick="const field = document.getElementById('correo-field'); field.value = ''; field.focus();">
-                                <md-icon>
-                                    <svg viewBox="0 0 24 24">
-                                        <path
-                                            d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
-                                    </svg>
-                                </md-icon>
-                            </md-icon-button>
-                        </md-outlined-text-field>
-                    </td>
-                </tr>
-            </table>
+                <!-- APELLIDO PATERNO -->
+                <md-outlined-text-field
+                    id="apellido_p-field"
+                    name="apellido_p"
+                    label="Apellido Paterno"
+                    placeholder="Apellido Paterno..."
+                    value="{{ usuario.apellido_p if usuario is defined else '' }}"
+                    required>
 
-                <div>
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text text-[15px]">Apellido materno</span>
-                        </label>
-                        <input
-                            type="text"
-                            name="apellido_materno"
-                            placeholder="Apellido materno..."
-                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
-                    </div>
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar apellido paterno"
+                        onclick="const field = document.getElementById('apellido_p-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
 
-                </div>
+                <!-- APELLIDO MATERNO -->
+                <md-outlined-text-field
+                    id="apellido_m-field"
+                    name="apellido_m"
+                    label="Apellido Materno"
+                    placeholder="Apellido Materno..."
+                    value="{{ usuario.apellido_m if usuario is defined else '' }}"
+                    required>
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar apellido materno"
+                        onclick="const field = document.getElementById('apellido_m-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <!-- FECHA DE NACIMIENTO -->
+                <md-outlined-text-field
+                    id="fecha_nacimiento-field"
+                    type="date"
+                    name="fecha_nacimiento"
+                    label="Fecha de nacimiento"
+                    value="{{ usuario.fecha_nacimiento if usuario is defined else '' }}"
+                    required>
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar fecha de nacimiento"
+                        onclick="const field = document.getElementById('fecha_nacimiento-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+            </div>
         </section>
 
-            <!-- CONTACTO -->
-            <section class="mb-7">
+        <!-- CONTACTO -->
+        <section class="mb-8">
 
-                <h2 class="text-[21px] font-bold text-gray-800 mb-4">
-                    Contacto
-                </h2>
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Contacto
+            </h2>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text text-[15px]">Correo electrónico</span>
-                        </label>
-                        <input
-                            type="email"
-                            name="correo"
-                            placeholder="ejemplo@gmail.com"
-                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
-                    </div>
+                <!-- CORREO -->
+                <md-outlined-text-field
+                    id="correo-field"
+                    type="email"
+                    name="correo"
+                    label="Correo electrónico"
+                    placeholder="ejemplo@gmail.com"
+                    value="{{ usuario.correo if usuario is defined else '' }}"
+                    required>
 
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text text-[15px]">Teléfono</span>
-                        </label>
-                        <input
-                            type="tel"
-                            name="telefono"
-                            placeholder="555 555 5555"
-                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
-                    </div>
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar correo"
+                        onclick="const field = document.getElementById('correo-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
 
-                </div>
-            </section>
+                <!-- TELÉFONO -->
+                <md-outlined-text-field
+                    id="telefono-field"
+                    type="tel"
+                    name="telefono"
+                    label="Teléfono"
+                    placeholder="555 555 5555"
+                    value="{{ usuario.telefono if usuario is defined else '' }}"
+                    required>
 
-            <!-- SEGURIDAD -->
-            <section class="mb-7">
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar teléfono"
+                        onclick="const field = document.getElementById('telefono-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
 
-                <h2 class="text-[21px] font-bold text-gray-800 mb-4">
-                    Seguridad
-                </h2>
+            </div>
+        </section>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- SEGURIDAD -->
+        <section class="mb-8" style="position: relative;">
 
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text text-[15px]">Contraseña</span>
-                        </label>
-                        <input
-                            type="password"
-                            name="contrasena"
-                            placeholder=""
-                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Seguridad
+            </h2>
 
-                        <span class="text-[11.5px] text-gray-500 mt-2">
-                            Mínimo de 8 caracteres
-                        </span>
-                    </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
 
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text text-[15px]">Verificar contraseña</span>
-                        </label>
-                        <input
-                            type="password"
-                            name="verificar_contrasena"
-                            placeholder=""
-                            class="input input-bordered w-full focus:outline-none focus:border-[#dd2d4a]">
-                    </div>
-                </div>
-            </section>
-    </main>
+                <!-- NUEVA CONTRASEÑA -->
+                <md-outlined-text-field
+                    id="contraseña1-field"
+                    type="password"
+                    name="contraseña1"
+                    label="Nueva contraseña"
+                    placeholder="********"
+                    minlength="8"
+                    supporting-text="Deja vacío si no deseas cambiarla.">
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar contraseña"
+                        onclick="const field = document.getElementById('contraseña1-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <!-- CONFIRMAR CONTRASEÑA -->
+                <md-outlined-text-field
+                    id="contraseña2-field"
+                    type="password"
+                    name="contraseña2"
+                    label="Confirmar contraseña"
+                    placeholder="********"
+                    minlength="8">
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar confirmación de contraseña"
+                        onclick="const field = document.getElementById('contraseña2-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+            </div>
+
+            <!-- BOTÓN GUARDAR -->
+            <div style="position: absolute; bottom: 0; right: 0;">
+                <md-filled-button type="submit">
+                    Guardar cambios
+                </md-filled-button>
+            </div>
+
+        </section>
+
+        <div class="h-12"></div>
+
+    </form>
+
 </div>
