@@ -1,0 +1,128 @@
+{% extends 'navbar_footer.html' %}
+
+{% block title %}Home Usuario - Hospital BuenaVista{% endblock %}
+
+{% block main_class %}w-[90%] mx-auto my-6 border-2 border-[#dd2d4a] bg-[#ffffff] rounded-lg p-6 md:p-10 min-h-[75vh]
+flex flex-col{% endblock %}
+
+{% block content %}
+
+<style>
+    .card-pressable {
+        appearance: none;
+        border: 1px solid #d1d5db;
+        transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-pressable:active {
+        transform: scale(0.98);
+    }
+</style>
+
+<!-- Encabezado superior -->
+<div class="w-full max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-8">
+    <h1 class="text-3xl font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+        Banco de Sangre
+    </h1>
+    <h2 class="text-2xl font-bold text-[#000000]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+        Bienvenido {{ session.get("nombre") }}!
+    </h2>
+</div>
+
+<!-- Modal para elegir el tipo de donación -->
+<dialog id="my_modal_2" class="modal login-theme">
+    <div class="modal-box">
+        <h3 class="text-lg font-bold text-[#a62b2b] mb-5">Selecciona el tipo de donación</h3>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <md-filled-button type="button" onclick="window.location.href = '{{ url_for('registrarCitaAltruista') }}'">
+                Donación altruista
+            </md-filled-button>
+            <md-filled-button type="button" onclick="window.location.href = '{{ url_for('registrarCitaFamiliar') }}'">
+                Donación hacia un familiar
+            </md-filled-button>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+
+<!-- Tarjetas centradas -->
+<div class="flex-1 flex items-center justify-center py-4">
+    <div class="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 justify-items-center">
+
+        <!-- Tarjeta 1: Agendar cita -->
+        <button type="button" onclick="my_modal_2.showModal()"
+            class="card-pressable w-full max-w-[310px] min-h-[400px] rounded-[28px] bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-white px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer shadow-sm">
+            <div class="w-40 h-40 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-black shrink-0">
+                <svg class="w-24 h-24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <!-- Calendario / agenda con lápiz -->
+                    <path d="M5 4h14a2 2 0 0 1 2 2v2.5H3V6a2 2 0 0 1 2-2Z" />
+                    <path d="M4.2 8.2v9.3A1.5 1.5 0 0 0 5.7 19h5.3" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M19.8 8.2v3.1" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" />
+                    <!-- Lápiz diagonal -->
+                    <path d="M12.2 20.6 L12.6 17.8 L16.2 14.2 L18.6 16.6 L15.0 20.2 Z" />
+                    <path
+                        d="M17.0 13.4 L18.2 12.2 A0.8 0.8 0 0 1 19.33 12.2 L20.6 13.47 A0.8 0.8 0 0 1 20.6 14.6 L19.4 15.8 Z" />
+                </svg>
+            </div>
+
+            <h3 class="text-2xl font-bold leading-snug">
+                Agendar cita
+            </h3>
+            <p class="mt-2 text-sm font-semibold max-w-[220px]">
+                Agenda una cita para una donación altruista o hacia un familiar.
+            </p>
+        </button>
+
+        <!-- Tarjeta 2: Historial de citas -->
+        <a href="{{ url_for('historialUsuario') }}"
+            class="card-pressable w-full max-w-[310px] min-h-[400px] rounded-[28px] bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-white px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer shadow-sm">
+            <div class="w-40 h-40 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-black shrink-0">
+                <svg class="w-24 h-24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <!-- Documento con esquina doblada y palomita -->
+                    <path d="M11 20 H6 A1.5 1.5 0 0 1 4.5 18.5 V4.5 A1.5 1.5 0 0 1 6 3 H13 L18.5 8.5 V11.5" fill="none"
+                        stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M12.7 2.8 L18.7 8.8 L13.7 8.8 A1 1 0 0 1 12.7 7.8 Z" />
+                    <path d="M13 16.5 L15.6 19.1 L20.8 13.6" fill="none" stroke="currentColor" stroke-width="2.6"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+
+            <h3 class="text-2xl font-bold leading-snug">
+                Historial de citas
+            </h3>
+            <p class="mt-2 text-sm font-semibold max-w-[220px]">
+                Ver el historial de las citas
+            </p>
+        </a>
+
+        <!-- Tarjeta 3: Modificar datos -->
+        <a href="{{ url_for('modificarDatosUsuario') }}"
+            class="card-pressable w-full max-w-[310px] min-h-[400px] rounded-[28px] bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-white px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer shadow-sm">
+            <div class="w-40 h-40 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-black shrink-0">
+                <svg class="w-24 h-24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <!-- Usuario con lápiz -->
+                    <circle cx="10.5" cy="7.5" r="3.7" />
+                    <path d="M3.5 19.5v-1.2c0-2.7 3.1-4.6 7-4.6 1.2 0 2.3.18 3.25.5l-2.6 2.6-.35 2.7H3.5Z" />
+                    <!-- Lápiz diagonal -->
+                    <path d="M12.2 20.6 L12.6 17.8 L16.2 14.2 L18.6 16.6 L15.0 20.2 Z" />
+                    <path
+                        d="M17.0 13.4 L18.2 12.2 A0.8 0.8 0 0 1 19.33 12.2 L20.6 13.47 A0.8 0.8 0 0 1 20.6 14.6 L19.4 15.8 Z" />
+                </svg>
+            </div>
+
+            <h3 class="text-2xl font-bold leading-snug">
+                Modificar datos
+            </h3>
+            <p class="mt-2 text-sm font-semibold max-w-[220px]">
+                Modificar los datos asociados al donador
+            </p>
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

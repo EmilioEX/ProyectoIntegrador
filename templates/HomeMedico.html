@@ -1,0 +1,79 @@
+
+<!-- Heredamos la plantilla -->
+{% extends 'navbar_footer.html' %}
+
+
+{% block content %}
+    <div class="navbar border-none shadow-none text-neutral-content">
+        <div class="navbar-start">
+            <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Banco de sangre
+            </h2>
+        </div>
+        <div class="navbar-end">
+            <h2 class="text-2xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Home Médico
+            </h2>
+        </div>
+    </div>
+
+    <div class="login-theme w-full h-170 size-full flex flex-col md:flex-row items-center justify-center gap-12 lg:gap-24">
+
+        <!-- Ver citas -->
+        <a href="{{ url_for('verCitasMedico') }}">
+            <section
+                class="card flex flex-col items-center max-w-[390px] h-[450px] rounded-[28px]
+                bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff]
+                items-center justify-center">
+
+                <div class="w-44 h-44 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-black">
+
+                    <svg class="w-23 h-47" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3m0 3h6m-3 5h3m-6 0h.01M12 16h3m-6 0h.01M10 3v4h4V3h-4Z"/>
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 19 2 2 4-4"/>
+                    </svg>
+
+                </div>
+
+                <h1 class="text-3xl font-bold leading-snug">
+                    Ver citas
+                </h1>
+
+                <p class="mt-2 text-sm font-semibold">
+                    Ver las citas hechas por<br>
+                    pacientes
+                </p>
+            </section>
+        </a>
+
+        <!-- Modificar datos -->
+        <a href="{{ url_for('modificarDatosMedico') }}">
+            <section
+                class="card flex flex-col items-center max-w-[390px] h-[450px] rounded-[28px]
+                bg-[#880D1E] hover:bg-[#cbeef3] hover:text-[#880D1E] text-center w-lg h-lg text-[#ffffff]
+                items-center justify-center">
+
+                <div class="w-44 h-44 rounded-full bg-[#ee9b9b] flex items-center justify-center mb-8 text-black">
+
+                    <svg class="w-23 h-47" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                        <path fill-rule="evenodd" d="M5 8a4 4 0 1 1 7.796 1.263l-2.533 2.534A4 4 0 0 1 5 8Zm4.06 5H7a4 4 0 0 0-4 4v1a2 2 0 0 0 2 2h2.172a2.999 2.999 0 0 1-.114-1.588l.674-3.372a3 3 0 0 1 .82-1.533L9.06 13Zm9.032-5a2.907 2.907 0 0 0-2.056.852L9.967 14.92a1 1 0 0 0-.273.51l-.675 3.373a1 1 0 0 0 1.177 1.177l3.372-.675a1 1 0 0 0 .511-.273l6.07-6.07a2.91 2.91 0 0 0-.944-4.742A2.907 2.907 0 0 0 18.092 8Z" clip-rule="evenodd"/>
+                    </svg>
+
+                </div>
+
+                <h1 class="text-3xl font-bold leading-snug">
+                    Modificar datos
+                </h1>
+
+                <p class="mt-2 text-sm font-semibold">
+                    Modifica los datos<br>
+                    asociados al médico
+                </p>
+            </section>
+        </a>
+
+    </div>
+
+{% endblock %}
+
+<!-- {{ url_for('logout') }} -->
