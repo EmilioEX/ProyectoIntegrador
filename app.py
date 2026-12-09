@@ -213,6 +213,36 @@ def historialUsuario():
     return render_template("HistorialUsuario.html", citas=citas)
 
 
+@app.route("/cancelarCita", methods=["GET"])
+def cancelarCita():
+    if not (session.get("id_usuario") and session.get("rol") == "usuario"):
+        return "Acceso denegado.", 403
+
+    id_cita = request.args.get("id_cita", type=int)
+    if not id_cita:
+        flash("No se especificó una cita válida para cancelar.")
+        return redirect(url_for("historialUsuario"))
+
+    cursor = mysql.connection.cursor()
+    sql = """
+        UPDATE citas
+        SET estado = 'cancelada'
+        WHERE id_cita = %s AND id_usuario = %s AND estado = 'programada'
+    """
+    cursor.execute(sql, (id_cita, session["id_usuario"]))
+    cancelada = cursor.rowcount > 0
+    if cancelada:
+        mysql.connection.commit()
+    cursor.close()
+
+    if cancelada:
+        flash("Cita cancelada exitosamente.")
+    else:
+        flash("No se pudo cancelar la cita o ya no se encuentra programada.")
+
+    return redirect(url_for("historialUsuario"))
+
+
 @app.route("/modificarDatos/usuario", methods=["GET", "POST"])
 def modificarDatosUsuario():
     if not (session.get("id_usuario") and session.get("rol") == "usuario"):
