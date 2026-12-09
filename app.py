@@ -157,60 +157,15 @@ def historialUsuario():
         return "Acceso denegado.", 403
 
     cursor = mysql.connection.cursor()
-    sql = """
-        SELECT
-            c.id_cita,
-            CONCAT(u.nombre, ' ', u.apellido_p, ' ', u.apellido_m) AS nombre_usuario,
-            c.fecha,
-            c.hora,
-            c.tipo,
-            l.nombre AS lugar,
-            c.estado,
-            COALESCE(CONCAT(m.nombre, ' ', m.apellido_p, ' ', m.apellido_m), 'Sin asignar') AS nombre_medico,
-            COALESCE(c.observaciones, 'Sin observaciones') AS observaciones,
-            c.fecha_creacion,
-            c.modalidad,
-            CONCAT(f.nombre, ' ', f.apellido_p, ' ', f.apellido_m) AS nombre_familiar,
-            CONCAT(f.tipo_sangre, f.factor_rh) AS sangre_familiar
-        FROM citas AS c
-        INNER JOIN usuarios AS u ON c.id_usuario = u.id
-        INNER JOIN lugares AS l ON c.id_lugar = l.id_lugar
-        LEFT JOIN usuarios AS m ON c.id_medico = m.id
-        LEFT JOIN familiares_cita AS f ON c.id_cita = f.id_cita
-        WHERE c.id_usuario = %s
-        ORDER BY c.fecha DESC, c.hora DESC
-    """
-    cursor.execute(sql, (session["id_usuario"],))
-    filas = cursor.fetchall()
+    citas = _obtener_citas_usuario(cursor, session["id_usuario"])
     cursor.close()
 
-    citas = []
-    for fila in filas:
-        hora_val = fila[3]
-        if hasattr(hora_val, "total_seconds"):
-            total_min = int(hora_val.total_seconds()) // 60
-            horas, minutos = divmod(total_min, 60)
-            hora_str = f"{horas:02d}:{minutos:02d}"
-        else:
-            hora_str = str(hora_val)[:5] if hora_val else ""
-
-        citas.append({
-            "id_cita": fila[0],
-            "nombre_usuario": fila[1],
-            "fecha": fila[2].strftime("%d/%m/%Y") if hasattr(fila[2], "strftime") else str(fila[2]),
-            "hora": hora_str,
-            "tipo": fila[4],
-            "lugar": fila[5],
-            "estado": fila[6],
-            "medico": fila[7],
-            "observaciones": fila[8],
-            "fecha_creacion": fila[9].strftime("%d/%m/%Y %H:%M") if hasattr(fila[9], "strftime") else str(fila[9]),
-            "modalidad": fila[10] or "altruista",
-            "familiar_nombre": fila[11],
-            "familiar_sangre": fila[12],
-        })
-
-    return render_template("HistorialUsuario.html", citas=citas)
+    return render_template(
+        "HistorialUsuario.html",
+        citas=citas,
+        nombre_historial=session.get("nombre"),
+        url_regresar=url_for("homeUsuario"),
+    )
 
 
 @app.route("/modificarDatos/usuario", methods=["GET", "POST"])
@@ -553,9 +508,96 @@ def homeAdmin():
         return render_template("HomeAdmin.html")
     return "Acceso denegado.", 403
     
-@app.route("/historialGeneral")#Admin?
+@app.route("/historialGeneral")
 def historialGeneral():
-    return render_template("HistorialGeneral.html")
+    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
+        return "Acceso denegado.", 403
+
+    cursor = mysql.connection.cursor()
+
+    sql_citas = """
+        SELECT
+            c.id_cita,
+            u.nombre AS pac_nombre,
+            u.apellido_p AS pac_ap_p,
+            u.apellido_m AS pac_ap_m,
+            u.correo AS pac_correo,
+            u.telefono AS pac_telefono,
+            c.fecha,
+            c.hora,
+            c.tipo,
+            l.nombre AS lugar,
+            c.id_medico,
+            m.nombre AS med_nombre,
+            m.apellido_p AS med_ap_p,
+            m.apellido_m AS med_ap_m,
+            m.correo AS med_correo,
+            m.telefono AS med_telefono,
+            c.estado
+        FROM citas AS c
+        INNER JOIN usuarios AS u ON c.id_usuario = u.id
+        INNER JOIN lugares AS l ON c.id_lugar = l.id_lugar
+        LEFT JOIN usuarios AS m ON c.id_medico = m.id
+        ORDER BY c.id_cita DESC
+    """
+    cursor.execute(sql_citas)
+    filas = cursor.fetchall()
+
+    lugares = _obtener_lugares(cursor)
+    cursor.close()
+
+    citas = []
+    for fila in filas:
+        hora_val = fila[7]
+        if hasattr(hora_val, "total_seconds"):
+            total_min = int(hora_val.total_seconds()) // 60
+            horas, minutos = divmod(total_min, 60)
+            hora_str = f"{horas:02d}:{minutos:02d}"
+        else:
+            hora_str = str(hora_val)[:5] if hora_val else ""
+
+        pac_nombre = fila[1] or ""
+        pac_ap_p = fila[2] or ""
+        pac_ap_m = fila[3] or ""
+        pac_nombre_completo = " ".join(parte for parte in (pac_nombre, pac_ap_p, pac_ap_m) if parte).strip()
+
+        tiene_medico = fila[10] is not None
+        med_nombre = fila[11] or ""
+        med_ap_p = fila[12] or ""
+        med_ap_m = fila[13] or ""
+        med_nombre_completo = (
+            " ".join(parte for parte in (med_nombre, med_ap_p, med_ap_m) if parte).strip()
+            if tiene_medico
+            else ""
+        )
+
+        citas.append({
+            "id_cita": fila[0],
+            "paciente_nombre_completo": pac_nombre_completo,
+            "paciente": {
+                "nombre": pac_nombre or "Sin registrar",
+                "apellido_p": pac_ap_p or "Sin registrar",
+                "apellido_m": pac_ap_m or "Sin registrar",
+                "correo": fila[4] or "Sin registrar",
+                "telefono": fila[5] or "Sin registrar",
+            },
+            "fecha": fila[6].strftime("%d/%m/%Y") if hasattr(fila[6], "strftime") else str(fila[6]),
+            "hora": hora_str,
+            "tipo": fila[8],
+            "lugar": fila[9],
+            "tiene_medico": tiene_medico,
+            "medico_nombre_completo": med_nombre_completo,
+            "medico": {
+                "nombre": med_nombre or "Sin registrar",
+                "apellido_p": med_ap_p or "Sin registrar",
+                "apellido_m": med_ap_m or "Sin registrar",
+                "correo": fila[14] or "Sin registrar",
+                "telefono": fila[15] or "Sin registrar",
+            } if tiene_medico else None,
+            "estado": fila[16] or "programada",
+        })
+
+    return render_template("HistorialGeneral.html", citas=citas, lugares=lugares)
 @app.route("/historialUsuario/admin")
 def historialUsuarioAdmin():
     if not session.get("id_usuario") or session.get("rol") != "administrador":
@@ -663,9 +705,193 @@ def actualizarRolUsuario():
         flash("Ocurrió un error al actualizar el rol de la cuenta.")
 
     return redirect(url_for("historialUsuarioAdmin"))
-@app.route("/modificarDatos/admin")
+def _obtener_citas_usuario(cursor, id_usuario):
+    sql = """
+        SELECT
+            c.id_cita,
+            CONCAT(u.nombre, ' ', u.apellido_p, ' ', u.apellido_m) AS nombre_usuario,
+            c.fecha,
+            c.hora,
+            c.tipo,
+            l.nombre AS lugar,
+            c.estado,
+            COALESCE(CONCAT(m.nombre, ' ', m.apellido_p, ' ', m.apellido_m), 'Sin asignar') AS nombre_medico,
+            COALESCE(c.observaciones, 'Sin observaciones') AS observaciones,
+            c.fecha_creacion,
+            c.modalidad,
+            CONCAT(f.nombre, ' ', f.apellido_p, ' ', f.apellido_m) AS nombre_familiar,
+            CONCAT(f.tipo_sangre, f.factor_rh) AS sangre_familiar
+        FROM citas AS c
+        INNER JOIN usuarios AS u ON c.id_usuario = u.id
+        INNER JOIN lugares AS l ON c.id_lugar = l.id_lugar
+        LEFT JOIN usuarios AS m ON c.id_medico = m.id
+        LEFT JOIN familiares_cita AS f ON c.id_cita = f.id_cita
+        WHERE c.id_usuario = %s
+        ORDER BY c.fecha DESC, c.hora DESC
+    """
+    cursor.execute(sql, (id_usuario,))
+    filas = cursor.fetchall()
+
+    citas = []
+    for fila in filas:
+        hora_val = fila[3]
+        if hasattr(hora_val, "total_seconds"):
+            total_min = int(hora_val.total_seconds()) // 60
+            horas, minutos = divmod(total_min, 60)
+            hora_str = f"{horas:02d}:{minutos:02d}"
+        else:
+            hora_str = str(hora_val)[:5] if hora_val else ""
+
+        citas.append({
+            "id_cita": fila[0],
+            "nombre_usuario": fila[1],
+            "fecha": fila[2].strftime("%d/%m/%Y") if hasattr(fila[2], "strftime") else str(fila[2]),
+            "hora": hora_str,
+            "tipo": fila[4],
+            "lugar": fila[5],
+            "estado": fila[6],
+            "medico": fila[7],
+            "observaciones": fila[8],
+            "fecha_creacion": fila[9].strftime("%d/%m/%Y %H:%M") if hasattr(fila[9], "strftime") else str(fila[9]),
+            "modalidad": fila[10] or "altruista",
+            "familiar_nombre": fila[11],
+            "familiar_sangre": fila[12],
+        })
+    return citas
+
+@app.route("/historialUsuario/admin/<int:id_usuario>")
+def verHistorialUsuarioAdmin(id_usuario):
+    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
+        return "Acceso denegado.", 403
+
+    cursor = mysql.connection.cursor()
+    cursor.execute(
+        "SELECT CONCAT(nombre, ' ', apellido_p, ' ', apellido_m) FROM usuarios WHERE id = %s",
+        (id_usuario,),
+    )
+    usuario_fila = cursor.fetchone()
+    if not usuario_fila:
+        cursor.close()
+        flash("No se encontró el usuario solicitado.")
+        return redirect(url_for("historialUsuarioAdmin"))
+
+    citas = _obtener_citas_usuario(cursor, id_usuario)
+    cursor.close()
+
+    return render_template(
+        "HistorialUsuario.html",
+        citas=citas,
+        nombre_historial=usuario_fila[0],
+        url_regresar=url_for("historialUsuarioAdmin"),
+    )
+
+@app.route("/modificarDatos/admin", methods=["GET", "POST"])
 def modificarDatosAdmin():
-    return render_template("ModificarDatosAdmin.html")
+    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
+        return "Acceso denegado.", 403
+
+    id_usuario = session["id_usuario"]
+
+    if request.method == "POST":
+        nombre = (request.form.get("nombre") or "").strip()
+        apellido_p = (request.form.get("apellido_p") or "").strip()
+        apellido_m = (request.form.get("apellido_m") or "").strip()
+        fecha_nacimiento = (request.form.get("fecha_nacimiento") or "").strip()
+        correo = (request.form.get("correo") or "").strip()
+        telefono = (request.form.get("telefono") or "").strip()
+        contraseña1 = request.form.get("contraseña1") or ""
+        contraseña2 = request.form.get("contraseña2") or ""
+
+        regexSoloLetras = r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$"
+        regexSoloNumeros = r"^\d+$"
+        regexContraseña = r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$"
+
+        if not re.search(regexSoloLetras, nombre):
+            flash("El nombre solo debe tener letras.")
+            return redirect(url_for("modificarDatosAdmin"))
+        if not re.search(regexSoloLetras, apellido_p):
+            flash("El apellido paterno solo debe tener letras.")
+            return redirect(url_for("modificarDatosAdmin"))
+        if not re.search(regexSoloLetras, apellido_m):
+            flash("El apellido materno solo debe tener letras.")
+            return redirect(url_for("modificarDatosAdmin"))
+
+        if len(telefono) == 10:
+            if not re.search(regexSoloNumeros, telefono):
+                flash("Solo se permiten números en el teléfono.")
+                return redirect(url_for("modificarDatosAdmin"))
+        else:
+            flash("El teléfono debe tener exactamente 10 números.")
+            return redirect(url_for("modificarDatosAdmin"))
+
+        cambiar_password = bool(contraseña1 or contraseña2)
+        if cambiar_password:
+            if contraseña1 != contraseña2:
+                flash("Las contraseñas no coinciden.")
+                return redirect(url_for("modificarDatosAdmin"))
+            if not re.search(regexContraseña, contraseña1):
+                flash("La contraseña debe tener mínimo una mayúscula, una minúscula, un número y un carácter especial.")
+                return redirect(url_for("modificarDatosAdmin"))
+
+        cursor = mysql.connection.cursor()
+        cursor.execute("SELECT id FROM usuarios WHERE correo = %s AND id != %s", (correo, id_usuario))
+        if cursor.fetchone():
+            cursor.close()
+            flash("Ese correo ya está registrado por otro usuario.")
+            return redirect(url_for("modificarDatosAdmin"))
+
+        if cambiar_password:
+            password_hash = generate_password_hash(contraseña1)
+            sql = """
+                UPDATE usuarios
+                SET nombre = %s, apellido_p = %s, apellido_m = %s,
+                    fecha_nacimiento = %s, correo = %s, telefono = %s,
+                    password_hash = %s
+                WHERE id = %s
+            """
+            params = (nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono, password_hash, id_usuario)
+        else:
+            sql = """
+                UPDATE usuarios
+                SET nombre = %s, apellido_p = %s, apellido_m = %s,
+                    fecha_nacimiento = %s, correo = %s, telefono = %s
+                WHERE id = %s
+            """
+            params = (nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono, id_usuario)
+
+        cursor.execute(sql, params)
+        mysql.connection.commit()
+        cursor.close()
+
+        session["nombre"] = f"{nombre} {apellido_p} {apellido_m}"
+        flash("Datos actualizados exitosamente.")
+        return redirect(url_for("modificarDatosAdmin"))
+
+    cursor = mysql.connection.cursor()
+    cursor.execute(
+        """
+        SELECT nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono
+        FROM usuarios
+        WHERE id = %s
+        """,
+        (id_usuario,)
+    )
+    fila = cursor.fetchone()
+    cursor.close()
+
+    if not fila:
+        flash("No se encontró el administrador.")
+        return redirect(url_for("homeAdmin"))
+
+    admin = {
+        "nombre": fila[0] or "",
+        "apellido_p": fila[1] or "",
+        "apellido_m": fila[2] or "",
+        "fecha_nacimiento": fila[3].strftime("%Y-%m-%d") if hasattr(fila[3], "strftime") else str(fila[3] or ""),
+        "correo": fila[4] or "",
+        "telefono": fila[5] or "",
+    }
+    return render_template("ModificarDatosAdmin.html", usuario=admin)
 
 
 

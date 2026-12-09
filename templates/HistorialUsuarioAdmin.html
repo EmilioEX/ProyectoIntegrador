@@ -96,7 +96,8 @@ Administración de usuarios
     }
 </style>
 
-<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+<!-- Cabecera superior con regreso al homeAdmin -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
     <div>
         <h2 class="text-3xl font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
             Administración de usuarios
@@ -106,8 +107,17 @@ Administración de usuarios
         </p>
     </div>
 
-    <!-- Input de búsqueda por nombre -->
-    <div class="w-full md:w-80">
+    <md-filled-button
+        href="{{ url_for('homeAdmin') }}"
+        class="boton-guinda"
+    >
+        Regresar al inicio
+    </md-filled-button>
+</div>
+
+<!-- Filtros: Buscador por nombre -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <div class="w-full md:w-96">
         <label class="input input-bordered bg-[#f8f9fa] border-gray-200 flex items-center gap-2 rounded-xl focus-within:border-[#a62b2b] focus-within:outline-none">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 text-gray-400">
                 <path fill-rule="evenodd" d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" clip-rule="evenodd" />
@@ -144,8 +154,8 @@ Administración de usuarios
                 <th class="py-4 px-4 text-center">Correo</th>
                 <th class="py-4 px-4">Teléfono</th>
                 <th class="py-4 px-4">Rol</th>
-                <th class="py-4 px-4 text-center">Acciones</th>
                 <th class="py-4 px-4 text-center">Estado</th>
+                <th class="py-4 px-4 text-center">Historial</th>
             </tr>
         </thead>
         <tbody id="cuerpoTablaUsuarios" class="text-sm text-gray-600 divide-y divide-gray-100 text-center">
@@ -193,28 +203,6 @@ Administración de usuarios
                     </button>
                 </td>
                 <td class="py-4 px-4 text-center">
-                    <div class="flex items-center justify-center gap-2">
-                        <button
-                            type="button"
-                            title="Editar usuario"
-                            class="btn btn-ghost btn-xs text-gray-500 hover:text-[#a62b2b] hover:bg-red-50"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
-                            </svg>
-                        </button>
-                        <button
-                            type="button"
-                            title="Eliminar / Desactivar usuario"
-                            class="btn btn-ghost btn-xs text-red-500 hover:text-red-700 hover:bg-red-50"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                </td>
-                <td class="py-4 px-4 text-center">
                     {% set clase_estado = 'etiqueta-estado--default' %}
                     {% if estado_slug in ['activo', 'congelada'] %}
                         {% set clase_estado = 'etiqueta-estado--' ~ estado_slug %}
@@ -229,6 +217,14 @@ Administración de usuarios
                     >
                         {{ usuario[7] }}
                     </button>
+                </td>
+                <td class="py-4 px-4 text-center">
+                    <md-filled-button
+                        href="{{ url_for('verHistorialUsuarioAdmin', id_usuario=usuario[0]) }}"
+                        class="boton-guinda boton-guinda--sm"
+                    >
+                        Historial
+                    </md-filled-button>
                 </td>
             </tr>
             {% endfor %}
@@ -360,7 +356,6 @@ Administración de usuarios
         <button type="submit">cerrar</button>
     </form>
 </dialog>
-
 <script>
 document.addEventListener("DOMContentLoaded", () => {
     const inputBusqueda = document.getElementById("busquedaNombre");
