@@ -1,0 +1,87 @@
+{% extends 'navbar_footer.html' %}
+
+{% block title %}Mis Citas Asignadas{% endblock %}
+
+{% block content %}
+
+<div class="login-theme w-full max-w-6xl mx-auto px-4 py-6 md:px-10">
+
+    <div class="mb-8">
+        <h1 class="text-[32px] font-bold text-[#a62b2b]"
+            style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Mis Citas Asignadas
+        </h1>
+
+        <p class="text-gray-600 mt-2">
+            Consulta las citas que tienes asignadas y actualiza la información de tus pacientes.
+        </p>
+    </div>
+
+    <section>
+        <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4">
+            Listado de Citas
+        </h2>
+
+        {% if citas %}
+
+        <div class="overflow-x-auto">
+            <table class="table table-zebra w-full">
+
+                <thead>
+                    <tr class="bg-[#880d1e] text-white">
+                        <th>Paciente</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Tipo</th>
+                        <th>Lugar</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for cita in citas %}
+                    <tr>
+                        <td class="font-semibold">{{ cita.paciente }}</td>
+                        <td>{{ cita.fecha }}</td>
+                        <td>{{ cita.hora }}</td>
+                        <td>{{ cita.tipo }}</td>
+                        <td>{{ cita.lugar }}</td>
+
+                        <td>
+                            <a href="{{ url_for('actualizarPaciente', id_cita=cita.id_cita) }}"
+                               class="btn btn-sm bg-[#a62b2b] text-white hover:bg-[#880d1e] border-none">
+                                Actualizar paciente
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="border border-gray-200 bg-gray-50 rounded-md p-8 text-center">
+            <p class="text-gray-700 font-semibold">
+                No tienes citas asignadas actualmente.
+            </p>
+
+            <p class="text-gray-500 text-sm mt-2">
+                Puedes aceptar una cita disponible desde el apartado de Ver citas o esperar a que el administrador te asigne una.
+            </p>
+        </div>
+
+        {% endif %}
+    </section>
+
+    <div class="mt-8">
+        <a href="{{ url_for('homeMedico') }}"
+           class="btn bg-[#880d1e] text-white hover:bg-[#a62b2b] border-none">
+            Regresar
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

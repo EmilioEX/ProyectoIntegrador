@@ -522,7 +522,48 @@ def homeMedico():
     
 @app.route("/verCitas/medico")
 def verCitasMedico():
+    if not (session.get("id_usuario") and session.get("rol") == "medico"):
+        return "Acceso denegado.", 403
 
+    cursor = mysql.connection.cursor()
+    citas = _obtener_citas_generales(cursor)
+    lugares = _obtener_lugares(cursor)
+    cursor.close()
+
+    return render_template("VerCitasMedico.html", citas=citas, lugares=lugares)
+
+
+@app.route("/aceptarCita/medico/<int:id_cita>", methods=["POST"])
+def aceptarCitaMedico(id_cita):
+    if not (session.get("id_usuario") and session.get("rol") == "medico"):
+        return "Acceso denegado.", 403
+
+    id_medico = session["id_usuario"]
+    cursor = mysql.connection.cursor()
+    cursor.execute(
+        """
+        UPDATE citas
+        SET id_medico = %s
+        WHERE id_cita = %s
+          AND id_medico IS NULL
+          AND estado = 'programada'
+        """,
+        (id_medico, id_cita),
+    )
+    actualizadas = cursor.rowcount
+    mysql.connection.commit()
+    cursor.close()
+
+    if actualizadas > 0:
+        flash("Cita aceptada y asignada exitosamente.")
+    else:
+        flash("No se pudo aceptar la cita; ya cuenta con un médico o no está programada.")
+
+    return redirect(url_for("verCitasMedico"))
+
+
+@app.route("/misCitas/medico")
+def misCitasMedico():
     if not (session.get("id_usuario") and session.get("rol") == "medico"):
         return "Acceso denegado.", 403
 
@@ -554,14 +595,12 @@ def verCitasMedico():
     citas = []
 
     for fila in resultados:
-
         if fila[4] == "familiar" and fila[7]:
             nombre_paciente = fila[7]
         else:
             nombre_paciente = fila[6]
 
         fecha = fila[1].strftime("%d/%m/%Y") if hasattr(fila[1], "strftime") else str(fila[1])
-
         hora = str(fila[2])[:5]
 
         citas.append({
@@ -577,7 +616,7 @@ def verCitasMedico():
     cursor.close()
 
     return render_template(
-        "VerCitasMedico.html",
+        "MisCitasMedico.html",
         citas=citas
     )
 
@@ -639,7 +678,7 @@ def actualizarPaciente(id_cita):
     if fila is None:
         cursor.close()
         flash("No se encontró la cita o no está asignada a tu usuario.", "error")
-        return redirect(url_for("verCitasMedico"))
+        return redirect(url_for("misCitasMedico"))
 
     id_usuario = fila[1]
     modalidad = fila[4]
@@ -1010,13 +1049,8 @@ def homeAdmin():
         return render_template("HomeAdmin.html")
     return "Acceso denegado.", 403
     
-@app.route("/historialGeneral")
-def historialGeneral():
-    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
-        return "Acceso denegado.", 403
-
-    cursor = mysql.connection.cursor()
-
+def _obtener_citas_generales(cursor):
+    """Obtiene el listado general de citas con datos del paciente, lugar y médico asignado."""
     sql_citas = """
         SELECT
             c.id_cita,
@@ -1044,9 +1078,6 @@ def historialGeneral():
     """
     cursor.execute(sql_citas)
     filas = cursor.fetchall()
-
-    lugares = _obtener_lugares(cursor)
-    cursor.close()
 
     citas = []
     for fila in filas:
@@ -1087,6 +1118,7 @@ def historialGeneral():
             "hora": hora_str,
             "tipo": fila[8],
             "lugar": fila[9],
+            "id_medico": fila[10],
             "tiene_medico": tiene_medico,
             "medico_nombre_completo": med_nombre_completo,
             "medico": {
@@ -1098,6 +1130,19 @@ def historialGeneral():
             } if tiene_medico else None,
             "estado": fila[16] or "programada",
         })
+
+    return citas
+
+
+@app.route("/historialGeneral")
+def historialGeneral():
+    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
+        return "Acceso denegado.", 403
+
+    cursor = mysql.connection.cursor()
+    citas = _obtener_citas_generales(cursor)
+    lugares = _obtener_lugares(cursor)
+    cursor.close()
 
     return render_template("HistorialGeneral.html", citas=citas, lugares=lugares)
 @app.route("/historialUsuario/admin")
