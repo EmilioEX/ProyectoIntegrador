@@ -1,0 +1,115 @@
+{% extends 'navbar_footer.html' %}
+
+{% block title %}Historial del usuario - Hospital BuenaVista{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-6xl mx-auto px-2 py-4 md:px-6 login-theme">
+
+    <!-- Encabezado superior -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Citas agendadas
+            </h1>
+            <p class="text-sm text-gray-600 mt-1">
+                Historial de citas de {{ session.get("nombre") }}
+            </p>
+        </div>
+
+        <md-filled-button href="{{ url_for('homeUsuario') }}"
+            style="flex: none; width: fit-content; --md-filled-button-container-height: 40px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 20px; --md-filled-button-trailing-space: 20px;">
+            Regresar al inicio
+        </md-filled-button>
+    </div>
+
+    {% if citas %}
+    <div class="overflow-x-auto rounded-xl border border-gray-200">
+        <table class="table table-zebra w-full">
+            <thead class="bg-[#880d1e] text-white text-sm">
+                <tr>
+                    <th>Nombre del usuario</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Tipo</th>
+                    <th>Lugar</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cita in citas %}
+                <tr>
+                    <td class="font-medium">{{ cita.nombre_usuario }}</td>
+                    <td>{{ cita.fecha }}</td>
+                    <td>{{ cita.hora }}</td>
+                    <td>{{ cita.tipo }}</td>
+                    <td>{{ cita.lugar }}</td>
+                    <td>
+                        {% if cita.estado == 'programada' %}
+                        <span class="badge badge-info badge-soft font-semibold capitalize">{{ cita.estado }}</span>
+                        {% elif cita.estado == 'completada' %}
+                        <span class="badge badge-success badge-soft font-semibold capitalize">{{ cita.estado }}</span>
+                        {% else %}
+                        <span class="badge badge-error badge-soft font-semibold capitalize">{{ cita.estado }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <md-filled-button type="button"
+                            onclick="document.getElementById('modal_cita_{{ cita.id_cita }}').showModal()">
+                            Ver cita
+                        </md-filled-button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modales con el detalle de cada cita -->
+    {% for cita in citas %}
+    <dialog id="modal_cita_{{ cita.id_cita }}" class="modal">
+        <div class="modal-box max-w-lg">
+            <h3 class="text-xl font-bold text-[#a62b2b] mb-4">
+                Detalle de la cita #{{ cita.id_cita }}
+            </h3>
+
+            <div class="space-y-2 text-sm text-gray-700">
+                <p><span class="font-bold text-gray-900">Usuario:</span> {{ cita.nombre_usuario }}</p>
+                <p><span class="font-bold text-gray-900">Fecha:</span> {{ cita.fecha }}</p>
+                <p><span class="font-bold text-gray-900">Hora:</span> {{ cita.hora }}</p>
+                <p><span class="font-bold text-gray-900">Tipo:</span> {{ cita.tipo }}</p>
+                <p><span class="font-bold text-gray-900">Lugar:</span> {{ cita.lugar }}</p>
+                <p><span class="font-bold text-gray-900">Médico asignado:</span> {{ cita.medico }}</p>
+                <p>
+                    <span class="font-bold text-gray-900">Estado:</span>
+                    <span class="capitalize">{{ cita.estado }}</span>
+                </p>
+                <p><span class="font-bold text-gray-900">Observaciones:</span> {{ cita.observaciones }}</p>
+                <p class="text-xs text-gray-500 pt-2">
+                    Registrada el {{ cita.fecha_creacion }}
+                </p>
+            </div>
+
+            <div class="modal-action">
+                <form method="dialog">
+                    <md-filled-button type="submit">Cerrar</md-filled-button>
+                </form>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button>close</button>
+        </form>
+    </dialog>
+    {% endfor %}
+
+    {% else %}
+    <div class="text-center py-14 px-6 rounded-xl border border-dashed border-gray-300 bg-gray-50">
+        <p class="text-lg font-semibold text-gray-700">Aún no tienes citas registradas.</p>
+        <p class="text-sm text-gray-500 mt-1 mb-5">Puedes agendar una donación desde tu panel principal.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
