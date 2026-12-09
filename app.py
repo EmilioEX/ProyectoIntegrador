@@ -535,12 +535,294 @@ def homeMedico():
         return render_template("HomeMedico.html")
     return "Acceso denegado.", 403
     
-@app.route("/actualizarPaciente")
-def actualizarPaciente():
-    return render_template("ActualizarPaciente.html")
 @app.route("/verCitas/medico")
 def verCitasMedico():
-    return render_template("VerCitasMedico.html")
+
+    if not (session.get("id_usuario") and session.get("rol") == "medico"):
+        return "Acceso denegado.", 403
+
+    id_medico = session["id_usuario"]
+
+    cursor = mysql.connection.cursor()
+
+    sql = """
+        SELECT
+            c.id_cita,
+            c.fecha,
+            c.hora,
+            c.tipo,
+            c.modalidad,
+            l.nombre AS lugar,
+            CONCAT(u.nombre, ' ', u.apellido_p, ' ', u.apellido_m) AS paciente,
+            CONCAT(f.nombre, ' ', f.apellido_p, ' ', f.apellido_m) AS familiar
+        FROM citas AS c
+        INNER JOIN usuarios AS u ON c.id_usuario = u.id
+        INNER JOIN lugares AS l ON c.id_lugar = l.id_lugar
+        LEFT JOIN familiares_cita AS f ON c.id_cita = f.id_cita
+        WHERE c.id_medico = %s
+        ORDER BY c.fecha ASC, c.hora ASC
+    """
+
+    cursor.execute(sql, (id_medico,))
+    resultados = cursor.fetchall()
+
+    citas = []
+
+    for fila in resultados:
+
+        if fila[4] == "familiar" and fila[7]:
+            nombre_paciente = fila[7]
+        else:
+            nombre_paciente = fila[6]
+
+        fecha = fila[1].strftime("%d/%m/%Y") if hasattr(fila[1], "strftime") else str(fila[1])
+
+        hora = str(fila[2])[:5]
+
+        citas.append({
+            "id_cita": fila[0],
+            "fecha": fecha,
+            "hora": hora,
+            "tipo": fila[3],
+            "modalidad": fila[4],
+            "lugar": fila[5],
+            "paciente": nombre_paciente
+        })
+
+    cursor.close()
+
+    return render_template(
+        "VerCitasMedico.html",
+        citas=citas
+    )
+
+@app.route("/actualizarPaciente/<int:id_cita>", methods=["GET", "POST"])
+def actualizarPaciente(id_cita):
+
+    if "id_usuario" not in session or session["rol"] != "medico":
+        return redirect(url_for("login"))
+
+    id_medico = session["id_usuario"]
+
+    cursor = mysql.connection.cursor()
+
+    cursor.execute("""
+        SELECT
+            c.id_cita,
+            c.id_usuario,
+            c.fecha,
+            c.hora,
+            c.modalidad,
+
+            u.nombre,
+            u.apellido_p,
+            u.apellido_m,
+            u.fecha_nacimiento,
+            u.correo,
+            u.telefono,
+
+            f.nombre,
+            f.apellido_p,
+            f.apellido_m,
+            f.fecha_nacimiento,
+            f.correo,
+            f.telefono,
+            f.tipo_sangre,
+            f.factor_rh,
+            f.estatura,
+            f.peso,
+            f.presion_arterial,
+            f.temperatura,
+
+            b.tipo_sangre,
+            b.factor_rh,
+            b.estatura,
+            b.peso,
+            b.presion_arterial,
+            b.temperatura
+
+        FROM citas c
+        INNER JOIN usuarios u ON c.id_usuario = u.id
+        LEFT JOIN familiares_cita f ON c.id_cita = f.id_cita
+        LEFT JOIN datos_biomedicos_usuario b ON c.id_usuario = b.id_usuario
+
+        WHERE c.id_cita = %s AND c.id_medico = %s
+    """, (id_cita, id_medico))
+
+    fila = cursor.fetchone()
+
+    if fila is None:
+        cursor.close()
+        flash("No se encontró la cita o no está asignada a tu usuario.", "error")
+        return redirect(url_for("verCitasMedico"))
+
+    id_usuario = fila[1]
+    modalidad = fila[4]
+
+    if modalidad == "familiar":
+
+        paciente = {
+            "nombre": fila[11],
+            "apellido_p": fila[12],
+            "apellido_m": fila[13],
+            "fecha_nacimiento": fila[14],
+            "correo": fila[15],
+            "telefono": fila[16],
+            "tipo_sangre": fila[17],
+            "factor_rh": fila[18],
+            "estatura": fila[19],
+            "peso": fila[20],
+            "presion_arterial": fila[21],
+            "temperatura": fila[22]
+        }
+
+    else:
+
+        paciente = {
+            "nombre": fila[5],
+            "apellido_p": fila[6],
+            "apellido_m": fila[7],
+            "fecha_nacimiento": fila[8],
+            "correo": fila[9],
+            "telefono": fila[10],
+            "tipo_sangre": fila[23],
+            "factor_rh": fila[24],
+            "estatura": fila[25],
+            "peso": fila[26],
+            "presion_arterial": fila[27],
+            "temperatura": fila[28]
+        }
+
+    fecha_cita = fila[2].strftime("%Y-%m-%d")
+
+    hora = fila[3]
+
+    if hasattr(hora, "total_seconds"):
+        minutos_totales = int(hora.total_seconds()) // 60
+        horas, minutos = divmod(minutos_totales, 60)
+        hora_cita = f"{horas:02d}:{minutos:02d}"
+    else:
+        hora_cita = str(hora)[:5]
+
+    if request.method == "POST":
+
+        nueva_fecha = request.form["fecha_cita"]
+        nueva_hora = request.form["hora_cita"]
+
+        tipo_sangre = request.form["tipo_sangre"]
+        factor_rh = request.form["factor_rh"]
+
+        estatura = request.form["estatura"].strip()
+        peso = request.form["peso"].strip()
+        presion = request.form["presion_arterial"].strip()
+        temperatura = request.form["temperatura"].strip()
+
+        # Validar campos obligatorios
+        if not nueva_fecha or not nueva_hora or not tipo_sangre or not factor_rh:
+            flash("Completa la fecha, hora, tipo de sangre y factor RH.", "error")
+            cursor.close()
+            return redirect(url_for("actualizarPaciente", id_cita=id_cita))
+
+        # Validar tipo de sangre y factor RH
+        if tipo_sangre not in ["A", "B", "AB", "O"] or factor_rh not in ["+", "-"]:
+            flash("El tipo de sangre o el factor RH no son válidos.", "error")
+            cursor.close()
+            return redirect(url_for("actualizarPaciente", id_cita=id_cita))
+
+        # Validar campos numéricos
+        valores = [estatura, peso, temperatura]
+
+        for valor in valores:
+            if valor and not re.match(r"^\d+(\.\d{1,2})?$", valor):
+                flash("Los datos numéricos deben tener un formato válido.", "error")
+                cursor.close()
+                return redirect(url_for("actualizarPaciente", id_cita=id_cita))
+
+        estatura = float(estatura) if estatura else None
+        peso = float(peso) if peso else None
+        temperatura = float(temperatura) if temperatura else None
+        presion = presion if presion else None
+
+        # Actualizar fecha y hora de la cita
+        cursor.execute("""
+            UPDATE citas
+            SET fecha = %s,
+                hora = %s
+            WHERE id_cita = %s AND id_medico = %s
+        """, (nueva_fecha, nueva_hora, id_cita, id_medico))
+
+        if modalidad == "familiar":
+
+            # Actualizar datos biomédicos del familiar
+            cursor.execute("""
+                UPDATE familiares_cita
+                SET tipo_sangre = %s,
+                    factor_rh = %s,
+                    estatura = %s,
+                    peso = %s,
+                    presion_arterial = %s,
+                    temperatura = %s
+                WHERE id_cita = %s
+            """, (
+                tipo_sangre,
+                factor_rh,
+                estatura,
+                peso,
+                presion,
+                temperatura,
+                id_cita
+            ))
+
+        else:
+
+            # Insertar o actualizar datos biomédicos del usuario
+            cursor.execute("""
+                INSERT INTO datos_biomedicos_usuario
+                (
+                    id_usuario,
+                    tipo_sangre,
+                    factor_rh,
+                    estatura,
+                    peso,
+                    presion_arterial,
+                    temperatura
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+
+                ON DUPLICATE KEY UPDATE
+                    tipo_sangre = VALUES(tipo_sangre),
+                    factor_rh = VALUES(factor_rh),
+                    estatura = VALUES(estatura),
+                    peso = VALUES(peso),
+                    presion_arterial = VALUES(presion_arterial),
+                    temperatura = VALUES(temperatura)
+            """, (
+                id_usuario,
+                tipo_sangre,
+                factor_rh,
+                estatura,
+                peso,
+                presion,
+                temperatura
+            ))
+
+        mysql.connection.commit()
+        cursor.close()
+
+        flash("Los datos del paciente se actualizaron correctamente.", "success")
+
+        return redirect(url_for("actualizarPaciente", id_cita=id_cita))
+
+    cursor.close()
+
+    return render_template(
+        "ActualizarPaciente.html",
+        paciente=paciente,
+        id_cita=id_cita,
+        fecha_cita=fecha_cita,
+        hora_cita=hora_cita
+    )
+
 
 @app.route("/modificarDatos/medico", methods=["GET", "POST"])
 def modificarDatosMedico():

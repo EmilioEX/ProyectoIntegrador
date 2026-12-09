@@ -1,0 +1,315 @@
+
+{% extends 'navbar_footer.html' %}
+
+{% block title %}Actualizar Paciente{% endblock %}
+
+{% block content %}
+
+<div class="login-theme w-full max-w-6xl mx-auto px-4 py-6 md:px-10">
+
+    <!-- ENCABEZADO -->
+    <div class="mb-8">
+        <h1 class="text-[32px] font-bold text-[#a62b2b]"
+            style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Actualizar Información Paciente
+        </h1>
+    </div>
+
+    <form method="POST">
+
+        <!-- DATOS PERSONALES -->
+        <section class="mb-8">
+
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Datos Personales
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <md-outlined-text-field
+                    label="Nombre(s)"
+                    value="{{ paciente.nombre or '' }}"
+                    readonly>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field
+                    label="Apellido Paterno"
+                    value="{{ paciente.apellido_p or '' }}"
+                    readonly>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field
+                    label="Apellido Materno"
+                    value="{{ paciente.apellido_m or '' }}"
+                    readonly>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field
+                    type="date"
+                    label="Fecha de nacimiento"
+                    value="{{ paciente.fecha_nacimiento.strftime('%Y-%m-%d') if paciente.fecha_nacimiento else '' }}"
+                    readonly>
+                </md-outlined-text-field>
+
+            </div>
+        </section>
+
+
+        <!-- CONTACTO -->
+        <section class="mb-8">
+
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Contacto
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <md-outlined-text-field
+                    type="email"
+                    label="Correo electrónico"
+                    value="{{ paciente.correo or '' }}"
+                    readonly>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field
+                    type="tel"
+                    label="Teléfono"
+                    value="{{ paciente.telefono or '' }}"
+                    readonly>
+                </md-outlined-text-field>
+
+            </div>
+        </section>
+
+
+        <!-- DATOS DE LA CITA -->
+        <section class="mb-8">
+
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Datos de la Cita
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+
+
+                <!-- FECHA -->
+                <md-outlined-text-field
+                    id="fecha_cita-field"
+                    type="date"
+                    name="fecha_cita"
+                    label="Fecha de la cita"
+                    value="{{ fecha_cita }}"
+                    required>
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar fecha"
+                        onclick="const field = document.getElementById('fecha_cita-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <!-- HORA -->
+                <md-outlined-text-field
+                    id="hora_cita-field"
+                    type="time"
+                    name="hora_cita"
+                    label="Hora de la cita"
+                    value="{{ hora_cita }}"
+                    required>
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar hora"
+                        onclick="const field = document.getElementById('hora_cita-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+            </div>
+        </section>
+
+
+        <!-- DATOS BIOMÉDICOS -->
+        <section class="mb-8">
+
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Datos Biomédicos
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <!-- TIPO DE SANGRE -->
+                <md-outlined-text-field
+                    id="tipo_sangre-field"
+                    name="tipo_sangre"
+                    label="Tipo de sangre"
+                    placeholder="A, B, AB u O"
+                    value="{{ paciente.tipo_sangre or '' }}"
+                    required>
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar tipo de sangre"
+                        onclick="const field = document.getElementById('tipo_sangre-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+
+                <!-- FACTOR RH -->
+                <md-outlined-text-field
+                    id="factor_rh-field"
+                    name="factor_rh"
+                    label="Factor RH"
+                    placeholder="+ o -"
+                    value="{{ paciente.factor_rh or '' }}"
+                    required>
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar factor RH"
+                        onclick="const field = document.getElementById('factor_rh-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+
+                <!-- ESTATURA -->
+                <md-outlined-text-field
+                    id="estatura-field"
+                    type="number"
+                    name="estatura"
+                    label="Estatura (metros)"
+                    placeholder="Ej. 1.75"
+                    value="{{ paciente.estatura if paciente.estatura is not none else '' }}"
+                    min="0"
+                    max="9.99"
+                    step="0.01">
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar estatura"
+                        onclick="const field = document.getElementById('estatura-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+
+                <!-- PESO -->
+                <md-outlined-text-field
+                    id="peso-field"
+                    type="number"
+                    name="peso"
+                    label="Peso (kg)"
+                    placeholder="Ej. 70.50"
+                    value="{{ paciente.peso if paciente.peso is not none else '' }}"
+                    min="0"
+                    max="999.99"
+                    step="0.01">
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar peso"
+                        onclick="const field = document.getElementById('peso-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+
+                <!-- PRESIÓN ARTERIAL -->
+                <md-outlined-text-field
+                    id="presion-field"
+                    name="presion_arterial"
+                    label="Presión arterial"
+                    placeholder="Ej. 120/80"
+                    value="{{ paciente.presion_arterial or '' }}"
+                    maxlength="15">
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar presión arterial"
+                        onclick="const field = document.getElementById('presion-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+
+                <!-- TEMPERATURA -->
+                <md-outlined-text-field
+                    id="temperatura-field"
+                    type="number"
+                    name="temperatura"
+                    label="Temperatura (°C)"
+                    placeholder="Ej. 36.50"
+                    value="{{ paciente.temperatura if paciente.temperatura is not none else '' }}"
+                    min="0"
+                    max="99.99"
+                    step="0.01">
+
+                    <md-icon-button slot="trailing-icon" type="button"
+                        aria-label="Limpiar temperatura"
+                        onclick="const field = document.getElementById('temperatura-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTÓN GUARDAR -->
+        <div class="flex justify-end mt-8 mb-4">
+
+            <md-filled-button
+                type="submit"
+                style="
+                    display: inline-flex !important;
+                    width: auto !important;
+                    min-width: 0 !important;
+                    max-width: max-content !important;
+                    flex: 0 0 auto !important;
+                    --md-filled-button-container-shape: 8px;
+                    --md-filled-button-container-height: 40px;
+                ">
+                Guardar cambios
+            </md-filled-button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
