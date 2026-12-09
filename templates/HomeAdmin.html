@@ -2,19 +2,18 @@
 {% extends 'navbar_footer.html' %}
 
 {% block content %}
-    <div class="navbar border-none shadow-none text-neutral-content">
-        <div class="navbar-start">
-            <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
-                Banco de Sangre
-            </h2>
-        </div>
-        <div class="navbar-end">
-            <h2 class="text-2xl font-bold text-[#000000] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
-                Bienvenido {{ session.get('nombre', 'Usuario') }}!
-            </h2>
-        </div>
+<div class="navbar border-none shadow-none text-neutral-content">
+    <div class="navbar-start">
+        <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Banco de Sangre
+        </h2>
     </div>
-
+    <div class="navbar-end">
+        <h2 class="text-2xl font-bold text-[#000000] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Bienvenido {{ session.get("nombre") }}!
+        </h2>
+    </div>
+</div>
     <div class="w-full flex-1 flex flex-row items-center justify-center gap-12 lg:gap-24">
         <a href="{{ url_for('historialUsuarioAdmin') }}" class="flex w-full max-w-[390px] md:flex-1">
             <section
