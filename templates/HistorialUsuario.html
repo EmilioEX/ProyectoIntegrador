@@ -76,6 +76,10 @@
 
             <div class="space-y-2 text-sm text-gray-700">
                 <p><span class="font-bold text-gray-900">Usuario:</span> {{ cita.nombre_usuario }}</p>
+                <p><span class="font-bold text-gray-900">Modalidad:</span> <span class="capitalize">{{ cita.modalidad }}</span></p>
+                {% if cita.familiar_nombre %}
+                <p><span class="font-bold text-gray-900">Familiar receptor:</span> {{ cita.familiar_nombre }} ({{ cita.familiar_sangre }})</p>
+                {% endif %}
                 <p><span class="font-bold text-gray-900">Fecha:</span> {{ cita.fecha }}</p>
                 <p><span class="font-bold text-gray-900">Hora:</span> {{ cita.hora }}</p>
                 <p><span class="font-bold text-gray-900">Tipo:</span> {{ cita.tipo }}</p>

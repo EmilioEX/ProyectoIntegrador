@@ -1,14 +1,118 @@
 {% extends 'navbar_footer.html' %}
 
-{% block title %}Registro de cita - Hospital BuenaVista{% endblock %}
+{% block title %}Registro de cita altruista - Hospital BuenaVista{% endblock %}
 
 {% block content %}
+<div class="login-theme w-full max-w-6xl mx-auto px-4 py-6 md:px-10">
 
-<!-- Encabezado superior -->
-<div class="w-full max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-8">
-    <h1 class="text-3xl font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
-        Registrar cita para donación altruísta
-    </h1>
+    <!-- Encabezado superior -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <h1 class="text-[32px] font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Registrar cita para donación altruista
+        </h1>
+
+        <md-filled-button href="{{ url_for('homeUsuario') }}"
+            style="flex: none; width: fit-content; --md-filled-button-container-height: 40px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 20px; --md-filled-button-trailing-space: 20px;">
+            Regresar al inicio
+        </md-filled-button>
+    </div>
+
+    <form method="POST" action="{{ url_for('registrarCitaAltruista') }}">
+
+        <!-- FECHA DE LA CITA -->
+        <section class="mb-8">
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Fecha de la cita
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+                <md-outlined-text-field id="fecha-field" type="date" name="fecha" label="Fecha a agendar la cita"
+                    min="{{ fecha_minima }}" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar fecha"
+                        onclick="const field = document.getElementById('fecha-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="hora-field" type="time" name="hora" label="Hora de la cita" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar hora"
+                        onclick="const field = document.getElementById('hora-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-select id="lugar-field" name="id_lugar" label="Lugar / Sede" required>
+                    {% for lugar in lugares %}
+                    <md-select-option value="{{ lugar.id_lugar }}" {% if loop.first %}selected{% endif %}>
+                        <div slot="headline">{{ lugar.nombre }}</div>
+                    </md-select-option>
+                    {% endfor %}
+                </md-outlined-select>
+            </div>
+        </section>
+
+        <!-- DETALLES DE LA DONACIÓN -->
+        <section class="mb-8">
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Detalles de la donación
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+                <div class="flex flex-col gap-5 md:col-span-2">
+                    <md-outlined-select id="tipo-field" name="tipo" label="Tipo de donación"
+                        supporting-text="Sangre normal, plaquetas, plasma." required>
+                        <md-select-option value="Sangre completa" selected>
+                            <div slot="headline">Sangre completa</div>
+                        </md-select-option>
+                        <md-select-option value="Plaquetas">
+                            <div slot="headline">Plaquetas</div>
+                        </md-select-option>
+                        <md-select-option value="Plasma">
+                            <div slot="headline">Plasma</div>
+                        </md-select-option>
+                    </md-outlined-select>
+
+                    <md-outlined-text-field id="observaciones-field" name="observaciones" label="Observaciones"
+                        placeholder="Observaciones adicionales">
+                        <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar observaciones"
+                            onclick="const field = document.getElementById('observaciones-field'); field.value = ''; field.focus();">
+                            <md-icon>
+                                <svg viewBox="0 0 24 24">
+                                    <path
+                                        d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                                </svg>
+                            </md-icon>
+                        </md-icon-button>
+                    </md-outlined-text-field>
+                </div>
+
+                <div class="flex items-end md:justify-end md:self-end pt-2">
+                    <md-filled-button type="submit"
+                        style="flex: none; width: fit-content; --md-filled-button-container-height: 44px; --md-filled-button-label-text-size: 0.92rem; --md-filled-button-leading-space: 22px; --md-filled-button-trailing-space: 24px;">
+                        <md-icon slot="icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                            </svg>
+                        </md-icon>
+                        Registrar cita
+                    </md-filled-button>
+                </div>
+            </div>
+        </section>
+
+    </form>
+
 </div>
-
 {% endblock %}
