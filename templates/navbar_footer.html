@@ -38,6 +38,38 @@
         document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
     </script>
     <style>
+        md-filled-button.boton-guinda {
+            flex: none;
+            width: fit-content;
+            --md-filled-button-container-color: #a62b2b;
+            --md-filled-button-label-text-color: #ffffff;
+            --md-filled-button-container-height: 40px;
+            --md-filled-button-label-text-size: 0.9rem;
+            --md-filled-button-leading-space: 32px;
+            --md-filled-button-trailing-space: 32px;
+
+            /* Sin sombras */
+            --md-filled-button-container-elevation: 0;
+            --md-filled-button-hover-container-elevation: 0;
+            --md-filled-button-focus-container-elevation: 0;
+            --md-filled-button-pressed-container-elevation: 0;
+            --md-filled-button-container-shadow-color: transparent;
+
+            /* Sin efecto hover / focus / pressed */
+            --md-filled-button-hover-state-layer-opacity: 0;
+            --md-filled-button-focus-state-layer-opacity: 0;
+            --md-filled-button-pressed-state-layer-opacity: 0;
+            --md-filled-button-hover-label-text-color: #ffffff;
+            --md-filled-button-focus-label-text-color: #ffffff;
+            --md-filled-button-pressed-label-text-color: #ffffff;
+        }
+        /* Variante pequeña para la tabla */
+        md-filled-button.boton-guinda--sm {
+            --md-filled-button-container-height: 32px;
+            --md-filled-button-label-text-size: 0.8rem;
+            --md-filled-button-leading-space: 24px;
+            --md-filled-button-trailing-space: 24px;
+        }
         .login-theme {
             --md-sys-color-primary: #a62b2b;
             --md-sys-color-on-primary: #ffffff;
@@ -137,7 +169,7 @@
 
         <!-- Contenido de las diferentes plantillas -->
         <main
-            class="{% block main_class %}w-[90%] mx-auto my-6 border-2 border-[#dd2d4a] bg-[#ffffff] rounded-lg p-6 min-h-[75vh]{% endblock %}">
+            class="{% block main_class %}w-[90%] mx-auto my-6 border-2 border-[#dd2d4a] bg-[#ffffff] rounded-lg p-6 min-h-[75vh] flex flex-col{% endblock %}">
             {% block content %}
 
 

@@ -13,11 +13,11 @@
                 Citas agendadas
             </h1>
             <p class="text-sm text-gray-600 mt-1">
-                Historial de citas de {{ session.get("nombre") }}
+                Historial de citas de {{ nombre_historial or session.get("nombre") }}
             </p>
         </div>
 
-        <md-filled-button href="{{ url_for('homeUsuario') }}"
+        <md-filled-button href="{{ url_regresar or url_for('homeUsuario') }}"
             style="flex: none; width: fit-content; --md-filled-button-container-height: 40px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 20px; --md-filled-button-trailing-space: 20px;">
             Regresar al inicio
         </md-filled-button>
