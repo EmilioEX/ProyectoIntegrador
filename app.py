@@ -893,7 +893,130 @@ def modificarDatosAdmin():
     }
     return render_template("ModificarDatosAdmin.html", usuario=admin)
 
+@app.route("/lugares/admin", methods=["GET", "POST"])
+def administracionLugares():
+    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
+        return "Acceso denegado.", 403
 
+    if request.method == "POST":
+        nombre_lugar = (request.form.get("nombre") or "").strip()
+
+        if not nombre_lugar:
+            flash("Ingresa el nombre del lugar.")
+            return redirect(url_for("administracionLugares"))
+
+        if len(nombre_lugar) > 120:
+            flash("El nombre del lugar no puede superar los 120 caracteres.")
+            return redirect(url_for("administracionLugares"))
+
+        try:
+            cursor = mysql.connection.cursor()
+            cursor.execute(
+                "SELECT id_lugar FROM lugares WHERE LOWER(TRIM(nombre)) = LOWER(%s)",
+                (nombre_lugar,),
+            )
+            if cursor.fetchone():
+                cursor.close()
+                flash("Ese lugar ya se encuentra registrado.")
+                return redirect(url_for("administracionLugares"))
+
+            cursor.execute(
+                "INSERT INTO lugares (nombre, estado) VALUES (%s, 'activo')",
+                (nombre_lugar,),
+            )
+            mysql.connection.commit()
+            cursor.close()
+            flash(f"Lugar '{nombre_lugar}' registrado exitosamente.")
+        except Exception:
+            mysql.connection.rollback()
+            flash("Ocurrió un error al registrar el lugar.")
+
+        return redirect(url_for("administracionLugares"))
+
+    cursor = mysql.connection.cursor()
+    cursor.execute(
+        "SELECT id_lugar, nombre, estado FROM lugares ORDER BY id_lugar DESC"
+    )
+    lugares = cursor.fetchall()
+    cursor.close()
+
+    return render_template("AdministracionLugares.html", lugares=lugares)
+
+
+@app.route("/lugares/editar", methods=["POST"])
+def editarLugar():
+    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
+        return "Acceso denegado.", 403
+
+    id_lugar = (request.form.get("id_lugar") or "").strip()
+    nuevo_nombre = (request.form.get("nombre") or "").strip()
+
+    if not id_lugar.isdigit():
+        flash("Identificador de lugar inválido.")
+        return redirect(url_for("administracionLugares"))
+
+    if not nuevo_nombre:
+        flash("El nombre del lugar no puede estar vacío.")
+        return redirect(url_for("administracionLugares"))
+
+    if len(nuevo_nombre) > 120:
+        flash("El nombre del lugar no puede superar los 120 caracteres.")
+        return redirect(url_for("administracionLugares"))
+
+    try:
+        cursor = mysql.connection.cursor()
+        cursor.execute(
+            """
+            SELECT id_lugar FROM lugares
+            WHERE LOWER(TRIM(nombre)) = LOWER(%s) AND id_lugar != %s
+            """,
+            (nuevo_nombre, int(id_lugar)),
+        )
+        if cursor.fetchone():
+            cursor.close()
+            flash("Ya existe otro lugar registrado con ese nombre.")
+            return redirect(url_for("administracionLugares"))
+
+        cursor.execute(
+            "UPDATE lugares SET nombre = %s WHERE id_lugar = %s",
+            (nuevo_nombre, int(id_lugar)),
+        )
+        mysql.connection.commit()
+        cursor.close()
+        flash("Nombre del lugar actualizado correctamente.")
+    except Exception:
+        mysql.connection.rollback()
+        flash("Ocurrió un error al actualizar el nombre del lugar.")
+
+    return redirect(url_for("administracionLugares"))
+
+
+@app.route("/lugares/estado", methods=["POST"])
+def cambiarEstadoLugar():
+    if not (session.get("id_usuario") and session.get("rol") == "administrador"):
+        return "Acceso denegado.", 403
+
+    id_lugar = (request.form.get("id_lugar") or "").strip()
+    nuevo_estado = (request.form.get("nuevo_estado") or "").strip().lower()
+
+    if not id_lugar.isdigit() or nuevo_estado not in ("activo", "inactivo"):
+        flash("Datos inválidos para actualizar el estado del lugar.")
+        return redirect(url_for("administracionLugares"))
+
+    try:
+        cursor = mysql.connection.cursor()
+        cursor.execute(
+            "UPDATE lugares SET estado = %s WHERE id_lugar = %s",
+            (nuevo_estado, int(id_lugar)),
+        )
+        mysql.connection.commit()
+        cursor.close()
+        flash(f"Estado del lugar actualizado a '{nuevo_estado}'.")
+    except Exception:
+        mysql.connection.rollback()
+        flash("Ocurrió un error al cambiar el estado del lugar.")
+
+    return redirect(url_for("administracionLugares"))
 
 
 
