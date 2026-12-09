@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+from datetime import date
 from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_mysqldb import MySQL
@@ -130,18 +131,401 @@ def homeUsuario():
         return render_template("HomeUsuario.html")
     return "Acceso denegado.", 403
 
+def _tiene_datos_biomedicos(cursor, id_usuario):
+    cursor.execute("SELECT 1 FROM datos_biomedicos_usuario WHERE id_usuario = %s", (id_usuario,))
+    return cursor.fetchone() is not None
+
+
+def _obtener_lugares(cursor):
+    cursor.execute("SELECT id_lugar, nombre FROM lugares ORDER BY nombre ASC")
+    return [{"id_lugar": fila[0], "nombre": fila[1]} for fila in cursor.fetchall()]
+
+
+def _parse_float_opcional(valor, nombre_campo):
+    texto = (valor or "").strip()
+    if not texto:
+        return None, None
+    try:
+        return float(texto), None
+    except ValueError:
+        return None, f"El campo {nombre_campo} debe ser un número válido."
+
+
 @app.route("/historialUsuario")
 def historialUsuario():
-    return render_template("HistorialUsuario.html")
-@app.route("/modificarDatos/usuario")
+    if not (session.get("id_usuario") and session.get("rol") == "usuario"):
+        return "Acceso denegado.", 403
+
+    cursor = mysql.connection.cursor()
+    sql = """
+        SELECT
+            c.id_cita,
+            CONCAT(u.nombre, ' ', u.apellido_p, ' ', u.apellido_m) AS nombre_usuario,
+            c.fecha,
+            c.hora,
+            c.tipo,
+            l.nombre AS lugar,
+            c.estado,
+            COALESCE(CONCAT(m.nombre, ' ', m.apellido_p, ' ', m.apellido_m), 'Sin asignar') AS nombre_medico,
+            COALESCE(c.observaciones, 'Sin observaciones') AS observaciones,
+            c.fecha_creacion,
+            c.modalidad,
+            CONCAT(f.nombre, ' ', f.apellido_p, ' ', f.apellido_m) AS nombre_familiar,
+            CONCAT(f.tipo_sangre, f.factor_rh) AS sangre_familiar
+        FROM citas AS c
+        INNER JOIN usuarios AS u ON c.id_usuario = u.id
+        INNER JOIN lugares AS l ON c.id_lugar = l.id_lugar
+        LEFT JOIN usuarios AS m ON c.id_medico = m.id
+        LEFT JOIN familiares_cita AS f ON c.id_cita = f.id_cita
+        WHERE c.id_usuario = %s
+        ORDER BY c.fecha DESC, c.hora DESC
+    """
+    cursor.execute(sql, (session["id_usuario"],))
+    filas = cursor.fetchall()
+    cursor.close()
+
+    citas = []
+    for fila in filas:
+        hora_val = fila[3]
+        if hasattr(hora_val, "total_seconds"):
+            total_min = int(hora_val.total_seconds()) // 60
+            horas, minutos = divmod(total_min, 60)
+            hora_str = f"{horas:02d}:{minutos:02d}"
+        else:
+            hora_str = str(hora_val)[:5] if hora_val else ""
+
+        citas.append({
+            "id_cita": fila[0],
+            "nombre_usuario": fila[1],
+            "fecha": fila[2].strftime("%d/%m/%Y") if hasattr(fila[2], "strftime") else str(fila[2]),
+            "hora": hora_str,
+            "tipo": fila[4],
+            "lugar": fila[5],
+            "estado": fila[6],
+            "medico": fila[7],
+            "observaciones": fila[8],
+            "fecha_creacion": fila[9].strftime("%d/%m/%Y %H:%M") if hasattr(fila[9], "strftime") else str(fila[9]),
+            "modalidad": fila[10] or "altruista",
+            "familiar_nombre": fila[11],
+            "familiar_sangre": fila[12],
+        })
+
+    return render_template("HistorialUsuario.html", citas=citas)
+
+
+@app.route("/modificarDatos/usuario", methods=["GET", "POST"])
 def modificarDatosUsuario():
-    return render_template("ModificarDatosUsuario.html")
-@app.route("/registrarCita/altruista")
+    if not (session.get("id_usuario") and session.get("rol") == "usuario"):
+        return "Acceso denegado.", 403
+
+    id_usuario = session["id_usuario"]
+
+    if request.method == "POST":
+        nombre = (request.form.get("nombre") or "").strip()
+        apellido_p = (request.form.get("apellido_p") or "").strip()
+        apellido_m = (request.form.get("apellido_m") or "").strip()
+        fecha_nacimiento = (request.form.get("fecha_nacimiento") or "").strip()
+        correo = (request.form.get("correo") or "").strip()
+        telefono = (request.form.get("telefono") or "").strip()
+        contraseña1 = request.form.get("contraseña1") or ""
+        contraseña2 = request.form.get("contraseña2") or ""
+
+        tipo_sangre = (request.form.get("tipo_sangre") or "").strip()
+        factor_rh = (request.form.get("factor_rh") or "").strip()
+        estatura_raw = request.form.get("estatura")
+        peso_raw = request.form.get("peso")
+        presion_arterial = (request.form.get("presion_arterial") or "").strip() or None
+        temperatura_raw = request.form.get("temperatura")
+
+        regexSoloLetras = r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$"
+        regexSoloNumeros = r"^\d+$"
+        regexContraseña = r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$"
+
+        if not re.search(regexSoloLetras, nombre):
+            flash("El nombre solo debe tener letras.")
+            return redirect(url_for("modificarDatosUsuario"))
+        if not re.search(regexSoloLetras, apellido_p):
+            flash("El apellido paterno solo debe tener letras.")
+            return redirect(url_for("modificarDatosUsuario"))
+        if not re.search(regexSoloLetras, apellido_m):
+            flash("El apellido materno solo debe tener letras.")
+            return redirect(url_for("modificarDatosUsuario"))
+
+        if len(telefono) == 10:
+            if not re.search(regexSoloNumeros, telefono):
+                flash("Solo se permiten números en el teléfono.")
+                return redirect(url_for("modificarDatosUsuario"))
+        else:
+            flash("El teléfono debe tener exactamente 10 números.")
+            return redirect(url_for("modificarDatosUsuario"))
+
+        cambiar_password = bool(contraseña1 or contraseña2)
+        if cambiar_password:
+            if contraseña1 != contraseña2:
+                flash("Las contraseñas no coinciden.")
+                return redirect(url_for("modificarDatosUsuario"))
+            if not re.search(regexContraseña, contraseña1):
+                flash("La contraseña debe tener mínimo una mayúscula, una minúscula, un número y un carácter especial.")
+                return redirect(url_for("modificarDatosUsuario"))
+
+        guardar_biomedicos = any([tipo_sangre, factor_rh, (estatura_raw or "").strip(), (peso_raw or "").strip(), presion_arterial, (temperatura_raw or "").strip()])
+        estatura = peso = temperatura = None
+        if guardar_biomedicos:
+            if tipo_sangre not in ("A", "B", "AB", "O"):
+                flash("Selecciona un tipo de sangre válido (A, B, AB u O).")
+                return redirect(url_for("modificarDatosUsuario"))
+            if factor_rh not in ("+", "-"):
+                flash("Selecciona un factor Rh válido (+ o -).")
+                return redirect(url_for("modificarDatosUsuario"))
+
+            estatura, err = _parse_float_opcional(estatura_raw, "estatura")
+            if err:
+                flash(err)
+                return redirect(url_for("modificarDatosUsuario"))
+            peso, err = _parse_float_opcional(peso_raw, "peso")
+            if err:
+                flash(err)
+                return redirect(url_for("modificarDatosUsuario"))
+            temperatura, err = _parse_float_opcional(temperatura_raw, "temperatura")
+            if err:
+                flash(err)
+                return redirect(url_for("modificarDatosUsuario"))
+
+        cursor = mysql.connection.cursor()
+        cursor.execute("SELECT id FROM usuarios WHERE correo = %s AND id != %s", (correo, id_usuario))
+        if cursor.fetchone():
+            cursor.close()
+            flash("Ese correo ya está registrado por otro usuario.")
+            return redirect(url_for("modificarDatosUsuario"))
+
+        if cambiar_password:
+            password_hash = generate_password_hash(contraseña1)
+            sql = """
+                UPDATE usuarios
+                SET nombre = %s, apellido_p = %s, apellido_m = %s,
+                    fecha_nacimiento = %s, correo = %s, telefono = %s,
+                    password_hash = %s
+                WHERE id = %s
+            """
+            params = (nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono, password_hash, id_usuario)
+        else:
+            sql = """
+                UPDATE usuarios
+                SET nombre = %s, apellido_p = %s, apellido_m = %s,
+                    fecha_nacimiento = %s, correo = %s, telefono = %s
+                WHERE id = %s
+            """
+            params = (nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono, id_usuario)
+
+        cursor.execute(sql, params)
+
+        if guardar_biomedicos:
+            sql_bio = """
+                INSERT INTO datos_biomedicos_usuario
+                    (id_usuario, tipo_sangre, factor_rh, estatura, peso, presion_arterial, temperatura)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE
+                    tipo_sangre = VALUES(tipo_sangre),
+                    factor_rh = VALUES(factor_rh),
+                    estatura = VALUES(estatura),
+                    peso = VALUES(peso),
+                    presion_arterial = VALUES(presion_arterial),
+                    temperatura = VALUES(temperatura)
+            """
+            cursor.execute(sql_bio, (id_usuario, tipo_sangre, factor_rh, estatura, peso, presion_arterial, temperatura))
+
+        mysql.connection.commit()
+        cursor.close()
+
+        session["nombre"] = f"{nombre} {apellido_p} {apellido_m}"
+        flash("Datos actualizados exitosamente.")
+        return redirect(url_for("modificarDatosUsuario"))
+
+    cursor = mysql.connection.cursor()
+    cursor.execute(
+        """
+        SELECT u.nombre, u.apellido_p, u.apellido_m, u.fecha_nacimiento, u.correo, u.telefono,
+               b.tipo_sangre, b.factor_rh, b.estatura, b.peso, b.presion_arterial, b.temperatura
+        FROM usuarios AS u
+        LEFT JOIN datos_biomedicos_usuario AS b ON u.id = b.id_usuario
+        WHERE u.id = %s
+        """,
+        (id_usuario,)
+    )
+    fila = cursor.fetchone()
+    cursor.close()
+
+    if not fila:
+        flash("No se encontró el usuario.")
+        return redirect(url_for("homeUsuario"))
+
+    usuario = {
+        "nombre": fila[0] or "",
+        "apellido_p": fila[1] or "",
+        "apellido_m": fila[2] or "",
+        "fecha_nacimiento": fila[3].strftime("%Y-%m-%d") if hasattr(fila[3], "strftime") else str(fila[3] or ""),
+        "correo": fila[4] or "",
+        "telefono": fila[5] or "",
+        "tipo_sangre": fila[6] or "",
+        "factor_rh": fila[7] or "",
+        "estatura": "" if fila[8] is None else str(fila[8]),
+        "peso": "" if fila[9] is None else str(fila[9]),
+        "presion_arterial": fila[10] or "",
+        "temperatura": "" if fila[11] is None else str(fila[11]),
+    }
+    return render_template("ModificarDatosUsuario.html", usuario=usuario)
+
+
+@app.route("/registrarCita/altruista", methods=["GET", "POST"])
 def registrarCitaAltruista():
-    return render_template("RegistrarCitaAltruista.html")
-@app.route("/registrarCita/familiar")
+    if not (session.get("id_usuario") and session.get("rol") == "usuario"):
+        return "Acceso denegado.", 403
+
+    id_usuario = session["id_usuario"]
+    cursor = mysql.connection.cursor()
+
+    if not _tiene_datos_biomedicos(cursor, id_usuario):
+        cursor.close()
+        flash("Completa y guarda tus datos biomédicos antes de agendar tu primera cita.")
+        return redirect(url_for("modificarDatosUsuario"))
+
+    if request.method == "POST":
+        fecha_cita = (request.form.get("fecha") or "").strip()
+        hora_cita = (request.form.get("hora") or "").strip()
+        id_lugar = (request.form.get("id_lugar") or "").strip()
+        tipo = (request.form.get("tipo") or "").strip()
+        observaciones = (request.form.get("observaciones") or "").strip() or None
+
+        if not all([fecha_cita, hora_cita, id_lugar, tipo]):
+            cursor.close()
+            flash("Por favor completa todos los campos obligatorios de la cita.")
+            return redirect(url_for("registrarCitaAltruista"))
+
+        if fecha_cita < date.today().isoformat():
+            cursor.close()
+            flash("La fecha de la cita no puede ser anterior al día de hoy.")
+            return redirect(url_for("registrarCitaAltruista"))
+
+        sql = """
+            INSERT INTO citas (id_usuario, id_lugar, modalidad, fecha, hora, tipo, observaciones)
+            VALUES (%s, %s, 'altruista', %s, %s, %s, %s)
+        """
+        cursor.execute(sql, (id_usuario, id_lugar, fecha_cita, hora_cita, tipo, observaciones))
+        mysql.connection.commit()
+        cursor.close()
+
+        flash("Cita para donación altruista registrada exitosamente.")
+        return redirect(url_for("historialUsuario"))
+
+    lugares = _obtener_lugares(cursor)
+    cursor.close()
+    return render_template("RegistrarCitaAltruista.html", lugares=lugares, fecha_minima=date.today().isoformat())
+
+
+@app.route("/registrarCita/familiar", methods=["GET", "POST"])
 def registrarCitaFamiliar():
-    return render_template("RegistrarCitaFamiliar.html")
+    if not (session.get("id_usuario") and session.get("rol") == "usuario"):
+        return "Acceso denegado.", 403
+
+    id_usuario = session["id_usuario"]
+    cursor = mysql.connection.cursor()
+
+    if not _tiene_datos_biomedicos(cursor, id_usuario):
+        cursor.close()
+        flash("Completa y guarda tus datos biomédicos antes de agendar tu primera cita.")
+        return redirect(url_for("modificarDatosUsuario"))
+
+    if request.method == "POST":
+        fam_nombre = (request.form.get("fam_nombre") or "").strip()
+        fam_apellido_p = (request.form.get("fam_apellido_p") or "").strip()
+        fam_apellido_m = (request.form.get("fam_apellido_m") or "").strip()
+        fam_fecha_nacimiento = (request.form.get("fam_fecha_nacimiento") or "").strip()
+        fam_correo = (request.form.get("fam_correo") or "").strip() or None
+        fam_telefono = (request.form.get("fam_telefono") or "").strip() or None
+        fam_tipo_sangre = (request.form.get("fam_tipo_sangre") or "").strip()
+        fam_factor_rh = (request.form.get("fam_factor_rh") or "").strip()
+        fam_presion = (request.form.get("fam_presion_arterial") or "").strip() or None
+
+        fecha_cita = (request.form.get("fecha") or "").strip()
+        hora_cita = (request.form.get("hora") or "").strip()
+        id_lugar = (request.form.get("id_lugar") or "").strip()
+
+        regexSoloLetras = r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+$"
+        regexSoloNumeros = r"^\d{10}$"
+
+        if not re.search(regexSoloLetras, fam_nombre):
+            cursor.close()
+            flash("El nombre del familiar solo debe tener letras.")
+            return redirect(url_for("registrarCitaFamiliar"))
+        if not re.search(regexSoloLetras, fam_apellido_p):
+            cursor.close()
+            flash("El apellido paterno del familiar solo debe tener letras.")
+            return redirect(url_for("registrarCitaFamiliar"))
+        if not re.search(regexSoloLetras, fam_apellido_m):
+            cursor.close()
+            flash("El apellido materno del familiar solo debe tener letras.")
+            return redirect(url_for("registrarCitaFamiliar"))
+        if fam_telefono and not re.search(regexSoloNumeros, fam_telefono):
+            cursor.close()
+            flash("El teléfono del familiar debe tener exactamente 10 números.")
+            return redirect(url_for("registrarCitaFamiliar"))
+        if fam_tipo_sangre not in ("A", "B", "AB", "O") or fam_factor_rh not in ("+", "-"):
+            cursor.close()
+            flash("Selecciona un tipo de sangre y factor Rh válidos para el familiar.")
+            return redirect(url_for("registrarCitaFamiliar"))
+        if not all([fam_fecha_nacimiento, fecha_cita, hora_cita, id_lugar]):
+            cursor.close()
+            flash("Completa los datos obligatorios del familiar y de la cita.")
+            return redirect(url_for("registrarCitaFamiliar"))
+        if fecha_cita < date.today().isoformat():
+            cursor.close()
+            flash("La fecha de la cita no puede ser anterior al día de hoy.")
+            return redirect(url_for("registrarCitaFamiliar"))
+
+        fam_estatura, err = _parse_float_opcional(request.form.get("fam_estatura"), "estatura del familiar")
+        if err:
+            cursor.close()
+            flash(err)
+            return redirect(url_for("registrarCitaFamiliar"))
+        fam_peso, err = _parse_float_opcional(request.form.get("fam_peso"), "peso del familiar")
+        if err:
+            cursor.close()
+            flash(err)
+            return redirect(url_for("registrarCitaFamiliar"))
+        fam_temperatura, err = _parse_float_opcional(request.form.get("fam_temperatura"), "temperatura del familiar")
+        if err:
+            cursor.close()
+            flash(err)
+            return redirect(url_for("registrarCitaFamiliar"))
+
+        sql_cita = """
+            INSERT INTO citas (id_usuario, id_lugar, modalidad, fecha, hora, tipo, observaciones)
+            VALUES (%s, %s, 'familiar', %s, %s, %s, %s)
+        """
+        cursor.execute(sql_cita, (id_usuario, id_lugar, fecha_cita, hora_cita, "Donación familiar", None))
+        id_cita = cursor.lastrowid
+
+        sql_familiar = """
+            INSERT INTO familiares_cita
+                (id_cita, nombre, apellido_p, apellido_m, fecha_nacimiento, correo, telefono,
+                 tipo_sangre, factor_rh, estatura, peso, presion_arterial, temperatura)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        cursor.execute(sql_familiar, (
+            id_cita, fam_nombre, fam_apellido_p, fam_apellido_m, fam_fecha_nacimiento,
+            fam_correo, fam_telefono, fam_tipo_sangre, fam_factor_rh,
+            fam_estatura, fam_peso, fam_presion, fam_temperatura
+        ))
+
+        mysql.connection.commit()
+        cursor.close()
+
+        flash("Cita para donación familiar registrada exitosamente.")
+        return redirect(url_for("historialUsuario"))
+
+    lugares = _obtener_lugares(cursor)
+    cursor.close()
+    return render_template("RegistrarCitaFamiliar.html", lugares=lugares, fecha_minima=date.today().isoformat())
 
 
 #Rutas para el médico

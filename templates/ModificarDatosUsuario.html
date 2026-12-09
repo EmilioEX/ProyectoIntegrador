@@ -1,0 +1,256 @@
+{% extends 'navbar_footer.html' %}
+
+{% block title %}Modificar datos - Hospital BuenaVista{% endblock %}
+
+{% block content %}
+<div class="login-theme w-full max-w-6xl mx-auto px-4 py-6 md:px-10">
+
+    <!-- Encabezado superior -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 class="text-[32px] font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Actualizar datos del usuario
+        </h1>
+
+        <md-filled-button href="{{ url_for('homeUsuario') }}"
+            style="flex: none; width: fit-content; --md-filled-button-container-height: 40px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 20px; --md-filled-button-trailing-space: 20px;">
+            Regresar al inicio
+        </md-filled-button>
+    </div>
+
+    <form method="POST" action="{{ url_for('modificarDatosUsuario') }}">
+
+        <!-- DATOS PERSONALES -->
+        <section class="mb-8">
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Datos Personales
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <md-outlined-text-field id="nombre-field" name="nombre" label="Nombre(s)"
+                    placeholder="Nombre(s)..." value="{{ usuario.nombre }}" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar nombre"
+                        onclick="const field = document.getElementById('nombre-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="apellido_p-field" name="apellido_p" label="Apellido Paterno"
+                    placeholder="Apellido Paterno..." value="{{ usuario.apellido_p }}" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar apellido paterno"
+                        onclick="const field = document.getElementById('apellido_p-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="apellido_m-field" name="apellido_m" label="Apellido Materno"
+                    placeholder="Apellido Materno..." value="{{ usuario.apellido_m }}" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar apellido materno"
+                        onclick="const field = document.getElementById('apellido_m-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="fecha_nacimiento-field" type="date" name="fecha_nacimiento"
+                    label="Fecha de nacimiento" value="{{ usuario.fecha_nacimiento }}" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar fecha de nacimiento"
+                        onclick="const field = document.getElementById('fecha_nacimiento-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+            </div>
+        </section>
+
+        <!-- CONTACTO -->
+        <section class="mb-8">
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Contacto
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <md-outlined-text-field id="correo-field" type="email" name="correo" label="Correo electrónico"
+                    placeholder="ejemplo@gmail.com" value="{{ usuario.correo }}" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar correo"
+                        onclick="const field = document.getElementById('correo-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="telefono-field" type="tel" name="telefono" label="Teléfono"
+                    placeholder="555 555 5555" value="{{ usuario.telefono }}" required>
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar teléfono"
+                        onclick="const field = document.getElementById('telefono-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+            </div>
+        </section>
+
+        <!-- DATOS BIOMÉDICOS -->
+        <section class="mb-8">
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Datos Biomédicos (necesarios para agendar donaciones)
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+                <md-outlined-select id="tipo_sangre-field" name="tipo_sangre" label="Tipo de sangre">
+                    <md-select-option value="" {% if not usuario.tipo_sangre %}selected{% endif %}>
+                        <div slot="headline">Selecciona tipo</div>
+                    </md-select-option>
+                    {% for tipo in ['A', 'B', 'AB', 'O'] %}
+                    <md-select-option value="{{ tipo }}" {% if usuario.tipo_sangre == tipo %}selected{% endif %}>
+                        <div slot="headline">{{ tipo }}</div>
+                    </md-select-option>
+                    {% endfor %}
+                </md-outlined-select>
+
+                <md-outlined-text-field id="estatura-field" type="number" step="0.01" min="0.50" max="2.50"
+                    name="estatura" label="Estatura" placeholder="1.70" value="{{ usuario.estatura }}"
+                    supporting-text="Escribe aquí tu estatura en metros">
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar estatura"
+                        onclick="const field = document.getElementById('estatura-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="presion_arterial-field" name="presion_arterial" label="Presión arterial"
+                    placeholder="120/80" value="{{ usuario.presion_arterial }}"
+                    supporting-text="Opcional (ej. 120/80)">
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar presión arterial"
+                        onclick="const field = document.getElementById('presion_arterial-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-select id="factor_rh-field" name="factor_rh" label="Factor Rh">
+                    <md-select-option value="" {% if not usuario.factor_rh %}selected{% endif %}>
+                        <div slot="headline">Selecciona factor (+/-)</div>
+                    </md-select-option>
+                    <md-select-option value="+" {% if usuario.factor_rh == '+' %}selected{% endif %}>
+                        <div slot="headline">+ (Positivo)</div>
+                    </md-select-option>
+                    <md-select-option value="-" {% if usuario.factor_rh == '-' %}selected{% endif %}>
+                        <div slot="headline">- (Negativo)</div>
+                    </md-select-option>
+                </md-outlined-select>
+
+                <md-outlined-text-field id="peso-field" type="number" step="0.1" min="20" max="300" name="peso"
+                    label="Peso" placeholder="70.0" value="{{ usuario.peso }}"
+                    supporting-text="Escribe aquí tu peso en kilogramos">
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar peso"
+                        onclick="const field = document.getElementById('peso-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="temperatura-field" type="number" step="0.1" min="34" max="42"
+                    name="temperatura" label="Temperatura" placeholder="36.5" value="{{ usuario.temperatura }}"
+                    supporting-text="Opcional (en °C)">
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar temperatura"
+                        onclick="const field = document.getElementById('temperatura-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+            </div>
+        </section>
+
+        <!-- SEGURIDAD -->
+        <section class="mb-8">
+            <h2 class="text-[21px] font-bold text-gray-800 mb-5 underline decoration-[#880D1E] underline-offset-4"
+                style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Seguridad
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+                <md-outlined-text-field id="contraseña1-field" type="password" name="contraseña1"
+                    label="Nueva contraseña (opcional)" placeholder="********" minlength="8"
+                    supporting-text="Déjalo vacío para conservar tu contraseña actual.">
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar contraseña"
+                        onclick="const field = document.getElementById('contraseña1-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <md-outlined-text-field id="contraseña2-field" type="password" name="contraseña2"
+                    label="Confirmar nueva contraseña" placeholder="********" minlength="8">
+                    <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar contraseña"
+                        onclick="const field = document.getElementById('contraseña2-field'); field.value = ''; field.focus();">
+                        <md-icon>
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                            </svg>
+                        </md-icon>
+                    </md-icon-button>
+                </md-outlined-text-field>
+
+                <div class="flex items-start md:justify-end md:pt-2">
+                    <md-filled-button type="submit"
+                        style="flex: none; width: fit-content; --md-filled-button-container-height: 40px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 22px; --md-filled-button-trailing-space: 22px;">
+                        Guardar cambios
+                    </md-filled-button>
+                </div>
+            </div>
+        </section>
+
+    </form>
+
+</div>
+{% endblock %}
