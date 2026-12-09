@@ -1,0 +1,359 @@
+{% extends 'navbar_footer.html' %}
+
+{% block title %}
+Administración de lugares - Hospital BuenaVista
+{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --lugar-activo-bg: #D1FAE5;
+        --lugar-activo-text: #047857;
+        --lugar-activo-border: #6EE7B7;
+
+        --lugar-inactivo-bg: #F3F4F6;
+        --lugar-inactivo-text: #4B5563;
+        --lugar-inactivo-border: #D1D5DB;
+    }
+
+    .etiqueta-estado-lugar {
+        border-width: 1px;
+        border-style: solid;
+    }
+
+    .etiqueta-estado-lugar--activo {
+        background-color: var(--lugar-activo-bg);
+        color: var(--lugar-activo-text);
+        border-color: var(--lugar-activo-border);
+    }
+
+    .etiqueta-estado-lugar--inactivo {
+        background-color: var(--lugar-inactivo-bg);
+        color: var(--lugar-inactivo-text);
+        border-color: var(--lugar-inactivo-border);
+    }
+
+    .badge-estado-lugar-trigger {
+        cursor: pointer;
+    }
+
+    .opcion-estado-lugar-btn:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+    }
+
+    .btn-editar-nombre-lugar {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6b7280;
+        background-color: #f8f9fa;
+        border: 1px solid #e5e7eb;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-editar-nombre-lugar:hover {
+        background-color: #fef2f2;
+        color: #a62b2b;
+        border-color: #fecaca;
+    }
+</style>
+
+<div class="login-theme w-full max-w-6xl mx-auto px-4 py-6 md:px-10">
+
+    <!-- Encabezado superior -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-[32px] font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+                Administración de lugares
+            </h1>
+            <p class="text-sm text-gray-500 mt-1">
+                Mostrando {{ lugares|length }} lugar(es) registrado(s)
+            </p>
+        </div>
+
+        <md-filled-button
+            href="{{ url_for('homeAdmin') }}"
+            style="flex: none; width: fit-content; --md-filled-button-container-height: 40px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 24px; --md-filled-button-trailing-space: 24px;"
+        >
+            Regresar al inicio
+        </md-filled-button>
+    </div>
+
+    <!-- Formulario para registrar nuevo lugar -->
+    <form method="POST" action="{{ url_for('administracionLugares') }}"
+        class="bg-[#f8f9fa] border border-gray-200 rounded-2xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
+        <md-outlined-text-field
+            id="nombre-lugar-field"
+            name="nombre"
+            label="Nombre del lugar o sede"
+            placeholder="Ej. Hospital General"
+            maxlength="120"
+            required
+            class="flex-1"
+        >
+            <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar nombre del lugar"
+                onclick="const field = document.getElementById('nombre-lugar-field'); field.value = ''; field.focus();">
+                <md-icon>
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                    </svg>
+                </md-icon>
+            </md-icon-button>
+        </md-outlined-text-field>
+
+        <md-filled-button
+            type="submit"
+            style="flex: none; width: fit-content; --md-filled-button-container-color: #a62b2b; --md-filled-button-container-height: 44px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 22px; --md-filled-button-trailing-space: 22px;"
+        >
+            Agregar lugar
+        </md-filled-button>
+    </form>
+
+    <!-- Tabla de lugares registrados -->
+    <div class="overflow-x-auto rounded-xl border border-gray-200">
+        <table class="table w-full border-collapse">
+            <thead class="text-center">
+                <tr class="bg-[#f8f9fa] text-gray-600 text-xs font-semibold border-b border-gray-200">
+                    <th class="py-4 px-4 w-24">ID</th>
+                    <th class="py-4 px-4 text-left">Nombre del lugar</th>
+                    <th class="py-4 px-4 w-36">Estado</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm text-gray-700 divide-y divide-gray-100">
+                {% for lugar in lugares %}
+                {% set estado_slug = (lugar[2] or 'activo') | lower | trim %}
+                {% set clase_estado = 'etiqueta-estado-lugar--activo' if estado_slug == 'activo' else 'etiqueta-estado-lugar--inactivo' %}
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                    <td class="py-4 px-4 font-medium text-gray-500 text-center">
+                        #{{ lugar[0] }}
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="inline-flex items-center gap-2.5 flex-wrap">
+                            <span class="font-semibold text-gray-800">{{ lugar[1] }}</span>
+                            <button
+                                type="button"
+                                title="Editar nombre del lugar"
+                                class="btn-editar-nombre-lugar btn-abrir-editar-lugar"
+                                data-lugar-id="{{ lugar[0] }}"
+                                data-lugar-nombre="{{ lugar[1] }}"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" class="w-3.5 h-3.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                                </svg>
+                                <span>Editar nombre</span>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <button
+                            type="button"
+                            title="Cambiar estado del lugar"
+                            class="badge badge-sm font-medium capitalize etiqueta-estado-lugar {{ clase_estado }} badge-estado-lugar-trigger"
+                            data-lugar-id="{{ lugar[0] }}"
+                            data-lugar-nombre="{{ lugar[1] }}"
+                            data-estado-actual="{{ estado_slug }}"
+                        >
+                            {{ estado_slug }}
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="py-10 text-center text-gray-400 font-medium">
+                        No hay lugares registrados todavía.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Modal para editar nombre del lugar -->
+<dialog id="modalEditarLugar" class="modal">
+    <div class="modal-box bg-white text-gray-700 rounded-2xl max-w-md">
+        <h3 class="text-lg font-bold text-[#a62b2b]">
+            Editar nombre del lugar
+        </h3>
+        <p id="detalleEditarLugar" class="text-sm text-gray-500 mt-1">
+            Modifica el nombre de la sede sin afectar las citas existentes.
+        </p>
+
+        <form id="formEditarLugar" method="POST" action="{{ url_for('editarLugar') }}" class="mt-5">
+            <input type="hidden" name="id_lugar" id="inputIdLugarEditar" value="" />
+
+            <md-outlined-text-field
+                id="editar-nombre-lugar-field"
+                name="nombre"
+                label="Nuevo nombre del lugar"
+                placeholder="Nombre del lugar..."
+                maxlength="120"
+                required
+                class="w-full"
+            >
+                <md-icon-button slot="trailing-icon" type="button" aria-label="Limpiar nombre"
+                    onclick="const field = document.getElementById('editar-nombre-lugar-field'); field.value = ''; field.focus();">
+                    <md-icon>
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M14.59 8 12 10.59 9.41 8 8 9.41 10.59 12 8 14.59 9.41 16 12 13.41 14.59 16 16 14.59 13.41 12 16 9.41 14.59 8zM12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+                        </svg>
+                    </md-icon>
+                </md-icon-button>
+            </md-outlined-text-field>
+
+            <div class="modal-action mt-6 flex items-center justify-end gap-2">
+                <button type="button" id="btnCancelarEditarLugar" class="btn btn-ghost text-gray-600">
+                    Cancelar
+                </button>
+                <md-filled-button
+                    type="submit"
+                    style="flex: none; width: fit-content; --md-filled-button-container-color: #a62b2b; --md-filled-button-container-height: 40px; --md-filled-button-label-text-size: 0.9rem; --md-filled-button-leading-space: 20px; --md-filled-button-trailing-space: 20px;"
+                >
+                    Guardar
+                </md-filled-button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button type="submit">cerrar</button>
+    </form>
+</dialog>
+
+<!-- Modal para cambiar estado (activo / inactivo) -->
+<dialog id="modalEstadoLugar" class="modal">
+    <div class="modal-box bg-white text-gray-700 rounded-2xl max-w-md">
+        <h3 class="text-lg font-bold text-[#a62b2b]">
+            ¿Deseas cambiar el estado del lugar?
+        </h3>
+        <p id="detalleEstadoLugar" class="text-sm text-gray-500 mt-2">
+            Selecciona el nuevo estado para el lugar. El estado actual permanece deshabilitado.
+        </p>
+
+        <form id="formEstadoLugar" method="POST" action="{{ url_for('cambiarEstadoLugar') }}" class="mt-5">
+            <input type="hidden" name="id_lugar" id="inputIdLugarEstado" value="" />
+            <input type="hidden" name="nuevo_estado" id="inputNuevoEstadoLugar" value="" />
+
+            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">
+                Estados disponibles
+            </p>
+            <div class="flex items-center justify-center gap-3">
+                <button
+                    type="button"
+                    id="btnEstadoLugarActivo"
+                    data-target-estado="activo"
+                    class="badge badge-lg font-medium capitalize etiqueta-estado-lugar opcion-estado-lugar-btn px-4 py-3"
+                >
+                    activo
+                </button>
+                <button
+                    type="button"
+                    id="btnEstadoLugarInactivo"
+                    data-target-estado="inactivo"
+                    class="badge badge-lg font-medium capitalize etiqueta-estado-lugar opcion-estado-lugar-btn px-4 py-3"
+                >
+                    inactivo
+                </button>
+            </div>
+        </form>
+
+        <div class="modal-action mt-6">
+            <form method="dialog">
+                <button type="submit" class="btn btn-ghost text-gray-600">Salir</button>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button type="submit">cerrar</button>
+    </form>
+</dialog>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const modalEditar = document.getElementById("modalEditarLugar");
+    const inputIdEditar = document.getElementById("inputIdLugarEditar");
+    const campoNombreEditar = document.getElementById("editar-nombre-lugar-field");
+    const detalleEditar = document.getElementById("detalleEditarLugar");
+    const btnCancelarEditar = document.getElementById("btnCancelarEditarLugar");
+
+    document.querySelectorAll(".btn-abrir-editar-lugar").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const id = btn.dataset.lugarId || "";
+            const nombreActual = btn.dataset.lugarNombre || "";
+
+            if (inputIdEditar) inputIdEditar.value = id;
+            if (campoNombreEditar) campoNombreEditar.value = nombreActual;
+            if (detalleEditar) {
+                detalleEditar.textContent = `Lugar #${id} · Editando nombre actual.`;
+            }
+            modalEditar?.showModal();
+        });
+    });
+
+    btnCancelarEditar?.addEventListener("click", () => {
+        modalEditar?.close();
+    });
+
+    const modalEstado = document.getElementById("modalEstadoLugar");
+    const formEstado = document.getElementById("formEstadoLugar");
+    const inputIdEstado = document.getElementById("inputIdLugarEstado");
+    const inputNuevoEstado = document.getElementById("inputNuevoEstadoLugar");
+    const detalleEstado = document.getElementById("detalleEstadoLugar");
+    const btnActivo = document.getElementById("btnEstadoLugarActivo");
+    const btnInactivo = document.getElementById("btnEstadoLugarInactivo");
+
+    let idLugarEstadoActual = "";
+
+    function configurarBotonEstado(boton, valorBoton, estadoActual) {
+        if (!boton) return;
+        boton.classList.remove("etiqueta-estado-lugar--activo", "etiqueta-estado-lugar--inactivo");
+
+        const esActual = estadoActual === valorBoton;
+        boton.disabled = esActual;
+        boton.classList.add(`etiqueta-estado-lugar--${valorBoton}`);
+        boton.title = esActual
+            ? `El lugar ya está ${valorBoton}`
+            : `Cambiar estado a ${valorBoton}`;
+    }
+
+    document.querySelectorAll(".badge-estado-lugar-trigger").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+            const id = trigger.dataset.lugarId || "";
+            const nombre = trigger.dataset.lugarNombre || "Lugar";
+            const estadoActual = (trigger.dataset.estadoActual || "activo").toLowerCase().trim();
+
+            idLugarEstadoActual = id;
+            if (inputIdEstado) inputIdEstado.value = id;
+            if (inputNuevoEstado) inputNuevoEstado.value = "";
+
+            if (detalleEstado) {
+                detalleEstado.textContent = `Lugar #${id} (${nombre}) · Estado actual: ${estadoActual}.`;
+            }
+
+            configurarBotonEstado(btnActivo, "activo", estadoActual);
+            configurarBotonEstado(btnInactivo, "inactivo", estadoActual);
+            modalEstado?.showModal();
+        });
+    });
+
+    [btnActivo, btnInactivo].forEach((boton) => {
+        boton?.addEventListener("click", () => {
+            if (boton.disabled || !idLugarEstadoActual || !formEstado) return;
+            const estadoElegido = boton.dataset.targetEstado || "";
+            if (!estadoElegido) return;
+            if (inputIdEstado) inputIdEstado.value = idLugarEstadoActual;
+            if (inputNuevoEstado) inputNuevoEstado.value = estadoElegido;
+            formEstado.submit();
+        });
+    });
+});
+</script>
+{% endblock %}
