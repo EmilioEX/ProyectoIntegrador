@@ -1,57 +1,543 @@
 {% extends 'navbar_footer.html' %}
 
-
-{% block content %}
-    <div class="navbar border-none shadow-none text-neutral-content">
-        <div class="navbar-start">
-            <h2 class="text-3xl font-bold text-[#a62b2b] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
-                    Administración de usuarios
-            </h2>
-        </div>
-        <!-- 
-        <div class="navbar-end">
-            <h2 class="text-2xl font-bold text-[#000000] mb-6" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
-                    Bienvenido {nombre de usuario}!
-            </h2>
-        </div>
-         -->
-    </div>
-    {% for usuario in listUsers %}
-    <div class="flex w-full flex-col lg:flex-row">
-            <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">Usuarios Registrados</h2>
-    </div>
-    <div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
-        <table class="table">
-            <thead class="text-center">
-                <tr>
-                    <td>ID</td>
-                    <td>Nombre</td>
-                    <td>Apellido Paterno</td>
-                    <td>Apellido Materno</td>
-                    <td>Correo</td>
-                    <td>Rol</td>
-                    <td>Acciones</td>
-                </tr>
-            </thead>
-            <tbody class="text-center">
-                <tr>
-                    <td>{ usuario[0] }</td>
-                    <td>{ usuario[1] }</td>
-                    <td>{ usuario[2] }</td>
-                    <td>{ usuario[3] }</td>
-                    <td>{ usuario[4] }</td>
-                    <td>{ usuario[5] }</td>
-                    <td>
-                        boton
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-    {% else %}
-        <h2 class="text-xl font-bold mb-4 grid h-8 grow place-items-center">No hay usuarios Registrados</h2>
-    {% endfor %}
-
+{% block title %}
+Administración de usuarios
 {% endblock %}
 
+{% block content %}
+<style>
+    :root {
+        --rol-admin-bg: #F3E8FF;
+        --rol-admin-text: #6D28D9;
+        --rol-admin-border: #D8B4FE;
 
+        --rol-medico-bg: #DCFCE7;
+        --rol-medico-text: #15803D;
+        --rol-medico-border: #86EFAC;
+
+        --rol-usuario-bg: #DBEAFE;
+        --rol-usuario-text: #1D4ED8;
+        --rol-usuario-border: #93C5FD;
+
+        --rol-default-bg: #F3F4F6;
+        --rol-default-text: #374151;
+        --rol-default-border: #D1D5DB;
+
+        --estado-activo-bg: #D1FAE5;
+        --estado-activo-text: #047857;
+        --estado-activo-border: #6EE7B7;
+
+        --estado-congelada-bg: #CFFAFE;
+        --estado-congelada-text: #0E7490;
+        --estado-congelada-border: #67E8F9;
+
+        --estado-default-bg: #F3F4F6;
+        --estado-default-text: #374151;
+        --estado-default-border: #D1D5DB;
+    }
+
+    .etiqueta-rol,
+    .etiqueta-estado {
+        border-width: 1px;
+        border-style: solid;
+    }
+
+    /* Variantes de ROL */
+    .etiqueta-rol--administrador {
+        background-color: var(--rol-admin-bg);
+        color: var(--rol-admin-text);
+        border-color: var(--rol-admin-border);
+    }
+
+    .etiqueta-rol--medico {
+        background-color: var(--rol-medico-bg);
+        color: var(--rol-medico-text);
+        border-color: var(--rol-medico-border);
+    }
+
+    .etiqueta-rol--usuario {
+        background-color: var(--rol-usuario-bg);
+        color: var(--rol-usuario-text);
+        border-color: var(--rol-usuario-border);
+    }
+
+    .etiqueta-rol--default {
+        background-color: var(--rol-default-bg);
+        color: var(--rol-default-text);
+        border-color: var(--rol-default-border);
+    }
+
+    /* Variantes de ESTADO */
+    .etiqueta-estado--activo {
+        background-color: var(--estado-activo-bg);
+        color: var(--estado-activo-text);
+        border-color: var(--estado-activo-border);
+    }
+
+    .etiqueta-estado--congelada {
+        background-color: var(--estado-congelada-bg);
+        color: var(--estado-congelada-text);
+        border-color: var(--estado-congelada-border);
+    }
+
+    .etiqueta-estado--default {
+        background-color: var(--estado-default-bg);
+        color: var(--estado-default-text);
+        border-color: var(--estado-default-border);
+    }
+
+    .badge-trigger {
+        cursor: pointer;
+    }
+
+    .opcion-badge-btn:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+    }
+</style>
+
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <div>
+        <h2 class="text-3xl font-bold text-[#a62b2b]" style="font-family: 'Roboto', 'Quicksand', sans-serif;">
+            Administración de usuarios
+        </h2>
+        <p id="estadoBusqueda" class="text-sm text-gray-500 mt-1">
+            Mostrando {{ listUsers|length }} usuario(s) · Ordenados por ID (mayor a menor)
+        </p>
+    </div>
+
+    <!-- Input de búsqueda por nombre -->
+    <div class="w-full md:w-80">
+        <label class="input input-bordered bg-[#f8f9fa] border-gray-200 flex items-center gap-2 rounded-xl focus-within:border-[#a62b2b] focus-within:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 text-gray-400">
+                <path fill-rule="evenodd" d="M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z" clip-rule="evenodd" />
+            </svg>
+            <input
+                type="text"
+                id="busquedaNombre"
+                name="q"
+                autocomplete="off"
+                class="grow text-sm text-gray-700 placeholder-gray-400"
+                placeholder="Buscar por nombre..."
+            />
+            <button
+                type="button"
+                id="limpiarBusqueda"
+                title="Limpiar búsqueda"
+                class="hidden text-xs text-gray-400 hover:text-[#a62b2b] font-semibold px-1"
+            >
+                ✕
+            </button>
+        </label>
+    </div>
+</div>
+
+<!-- Tabla con estilo DaisyUI -->
+<div class="overflow-x-auto">
+    <table class="table w-full border-collapse">
+        <thead class="text-center">
+            <tr class="bg-[#f8f9fa] text-gray-600 text-xs font-semibold border-b border-gray-200">
+                <th class="py-4 px-4">ID</th>
+                <th class="py-4 px-4">Nombre</th>
+                <th class="py-4 px-4">Apellido Paterno</th>
+                <th class="py-4 px-4">Apellido Materno</th>
+                <th class="py-4 px-4 text-center">Correo</th>
+                <th class="py-4 px-4">Teléfono</th>
+                <th class="py-4 px-4">Rol</th>
+                <th class="py-4 px-4 text-center">Acciones</th>
+                <th class="py-4 px-4 text-center">Estado</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoTablaUsuarios" class="text-sm text-gray-600 divide-y divide-gray-100 text-center">
+            {% for usuario in listUsers %}
+            {% set rol_slug = (usuario[6] or '') | lower | trim %}
+            {% set estado_slug = (usuario[7] or '') | lower | trim %}
+            {% set nombre_completo_display = ((usuario[1] or '') ~ ' ' ~ (usuario[2] or '') ~ ' ' ~ (usuario[3] or '')) | trim %}
+            <tr
+                class="fila-usuario hover:bg-gray-50/80 transition-colors"
+                data-nombre="{{ (usuario[1] or '') | lower }}"
+                data-nombre-completo="{{ nombre_completo_display | lower }}"
+            >
+                <td class="py-4 px-4 font-medium text-gray-500">
+                    #{{ usuario[0] }}
+                </td>
+                <td class="py-4 px-4 font-bold text-gray-800">
+                    {{ usuario[1] }}
+                </td>
+                <td class="py-4 px-4 text-gray-700">
+                    {{ usuario[2] }}
+                </td>
+                <td class="py-4 px-4 text-gray-700">
+                    {{ usuario[3] }}
+                </td>
+                <td class="py-4 px-4 text-gray-600">
+                    {{ usuario[4] }}
+                </td>
+                <td class="py-4 px-4 text-gray-600">
+                    {{ usuario[5] if usuario[5] else 'Sin registrar' }}
+                </td>
+                <td class="py-4 px-4">
+                    {% set clase_rol = 'etiqueta-rol--default' %}
+                    {% if rol_slug in ['administrador', 'medico', 'usuario'] %}
+                        {% set clase_rol = 'etiqueta-rol--' ~ rol_slug %}
+                    {% endif %}
+                    <button
+                        type="button"
+                        title="Cambiar rol de la cuenta"
+                        class="badge badge-sm font-medium capitalize etiqueta-rol {{ clase_rol }} badge-trigger badge-rol-trigger"
+                        data-user-id="{{ usuario[0] }}"
+                        data-user-nombre="{{ nombre_completo_display }}"
+                        data-rol-actual="{{ rol_slug }}"
+                    >
+                        {{ usuario[6] }}
+                    </button>
+                </td>
+                <td class="py-4 px-4 text-center">
+                    <div class="flex items-center justify-center gap-2">
+                        <button
+                            type="button"
+                            title="Editar usuario"
+                            class="btn btn-ghost btn-xs text-gray-500 hover:text-[#a62b2b] hover:bg-red-50"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            title="Eliminar / Desactivar usuario"
+                            class="btn btn-ghost btn-xs text-red-500 hover:text-red-700 hover:bg-red-50"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </td>
+                <td class="py-4 px-4 text-center">
+                    {% set clase_estado = 'etiqueta-estado--default' %}
+                    {% if estado_slug in ['activo', 'congelada'] %}
+                        {% set clase_estado = 'etiqueta-estado--' ~ estado_slug %}
+                    {% endif %}
+                    <button
+                        type="button"
+                        title="Cambiar estado de la cuenta"
+                        class="badge badge-sm font-medium capitalize etiqueta-estado {{ clase_estado }} badge-trigger badge-estado-trigger"
+                        data-user-id="{{ usuario[0] }}"
+                        data-user-nombre="{{ nombre_completo_display }}"
+                        data-estado-actual="{{ estado_slug }}"
+                    >
+                        {{ usuario[7] }}
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+
+            <!-- Fila de retroalimentación cuando el filtro no arroja resultados -->
+            <tr id="filaSinCoincidencias" class="hidden">
+                <td colspan="9" class="py-10 text-center">
+                    <p class="text-gray-600 font-medium">
+                        No se encontraron coincidencias para "<span id="terminoNoEncontrado" class="font-bold text-[#a62b2b]"></span>".
+                    </p>
+                    <p class="text-xs text-gray-400 mt-1">
+                        Revisa la ortografía o borra el filtro para ver todos los usuarios.
+                    </p>
+                </td>
+            </tr>
+
+            <!-- Fila cuando la tabla no tiene usuarios en BD -->
+            {% if not listUsers %}
+            <tr>
+                <td colspan="9" class="py-10 text-center text-gray-400 font-medium">
+                    No hay usuarios registrados
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal para cambiar rol de cuenta -->
+<dialog id="modalCambiarRol" class="modal">
+    <div class="modal-box bg-white text-gray-700 rounded-2xl max-w-md">
+        <h3 class="text-lg font-bold text-[#a62b2b]">
+            ¿Deseas cambiar el rol de la cuenta?
+        </h3>
+        <p id="detalleUsuarioRol" class="text-sm text-gray-500 mt-2">
+            Selecciona el nuevo rol para la cuenta. El rol actual permanece deshabilitado.
+        </p>
+
+        <form id="formCambiarRol" method="POST" action="{{ url_for('actualizarRolUsuario') }}" class="mt-5">
+            <input type="hidden" name="id_usuario" id="inputIdUsuarioRol" value="" />
+            <input type="hidden" name="nuevo_rol" id="inputNuevoRol" value="" />
+
+            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">
+                Roles disponibles
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button
+                    type="button"
+                    id="btnRolAdministrador"
+                    data-target-rol="administrador"
+                    class="badge badge-lg font-medium capitalize etiqueta-rol opcion-badge-btn px-4 py-3"
+                >
+                    administrador
+                </button>
+                <button
+                    type="button"
+                    id="btnRolMedico"
+                    data-target-rol="medico"
+                    class="badge badge-lg font-medium capitalize etiqueta-rol opcion-badge-btn px-4 py-3"
+                >
+                    medico
+                </button>
+                <button
+                    type="button"
+                    id="btnRolUsuario"
+                    data-target-rol="usuario"
+                    class="badge badge-lg font-medium capitalize etiqueta-rol opcion-badge-btn px-4 py-3"
+                >
+                    usuario
+                </button>
+            </div>
+        </form>
+
+        <div class="modal-action mt-6">
+            <form method="dialog">
+                <button type="submit" class="btn btn-ghost text-gray-600">Salir</button>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button type="submit">cerrar</button>
+    </form>
+</dialog>
+
+<!-- Modal para cambiar estado de cuenta -->
+<dialog id="modalCambiarEstado" class="modal">
+    <div class="modal-box bg-white text-gray-700 rounded-2xl max-w-md">
+        <h3 class="text-lg font-bold text-[#a62b2b]">
+            ¿Deseas cambiar el estado de la cuenta?
+        </h3>
+        <p id="detalleUsuarioEstado" class="text-sm text-gray-500 mt-2">
+            Selecciona el nuevo estado para la cuenta. El estado actual permanece deshabilitado.
+        </p>
+
+        <form id="formCambiarEstado" method="POST" action="{{ url_for('actualizarEstadoUsuario') }}" class="mt-5">
+            <input type="hidden" name="id_usuario" id="inputIdUsuarioEstado" value="" />
+            <input type="hidden" name="nuevo_estado" id="inputNuevoEstado" value="" />
+
+            <p class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-3">
+                Estados disponibles
+            </p>
+            <div class="flex items-center justify-center gap-3">
+                <button
+                    type="button"
+                    id="btnEstadoActivo"
+                    data-target-estado="activo"
+                    class="badge badge-lg font-medium capitalize etiqueta-estado opcion-badge-btn px-4 py-3"
+                >
+                    activo
+                </button>
+                <button
+                    type="button"
+                    id="btnEstadoCongelada"
+                    data-target-estado="congelada"
+                    class="badge badge-lg font-medium capitalize etiqueta-estado opcion-badge-btn px-4 py-3"
+                >
+                    congelada
+                </button>
+            </div>
+        </form>
+
+        <div class="modal-action mt-6">
+            <form method="dialog">
+                <button type="submit" class="btn btn-ghost text-gray-600">Salir</button>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button type="submit">cerrar</button>
+    </form>
+</dialog>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const inputBusqueda = document.getElementById("busquedaNombre");
+    const btnLimpiar = document.getElementById("limpiarBusqueda");
+    const filas = Array.from(document.querySelectorAll(".fila-usuario"));
+    const filaSinCoincidencias = document.getElementById("filaSinCoincidencias");
+    const terminoNoEncontrado = document.getElementById("terminoNoEncontrado");
+    const estadoBusqueda = document.getElementById("estadoBusqueda");
+
+    const normalizar = (texto) =>
+        texto
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+
+    if (inputBusqueda && filas.length > 0) {
+        function filtrarUsuarios() {
+            const consulta = normalizar(inputBusqueda.value);
+            btnLimpiar?.classList.toggle("hidden", inputBusqueda.value.length === 0);
+
+            let visibles = 0;
+
+            filas.forEach((fila) => {
+                const nombre = normalizar(fila.dataset.nombre || "");
+                const nombreCompleto = normalizar(fila.dataset.nombreCompleto || "");
+                const coincide = consulta === "" || nombre.includes(consulta) || nombreCompleto.includes(consulta);
+
+                fila.classList.toggle("hidden", !coincide);
+                if (coincide) visibles++;
+            });
+
+            if (filaSinCoincidencias) {
+                const mostrarAviso = consulta !== "" && visibles === 0;
+                filaSinCoincidencias.classList.toggle("hidden", !mostrarAviso);
+                if (terminoNoEncontrado) {
+                    terminoNoEncontrado.textContent = inputBusqueda.value.trim();
+                }
+            }
+
+            if (estadoBusqueda) {
+                estadoBusqueda.textContent = consulta === ""
+                    ? `Mostrando ${visibles} usuario(s) · Ordenados por ID (mayor a menor)`
+                    : `Mostrando ${visibles} coincidencia(s) para "${inputBusqueda.value.trim()}"`;
+            }
+        }
+
+        inputBusqueda.addEventListener("input", filtrarUsuarios);
+
+        btnLimpiar?.addEventListener("click", () => {
+            inputBusqueda.value = "";
+            filtrarUsuarios();
+            inputBusqueda.focus();
+        });
+    }
+
+    function configurarOpcion(boton, prefijoClase, clasesVariantes, valorBoton, valorActual, etiquetaTipo) {
+        if (!boton) return;
+        boton.classList.remove(...clasesVariantes);
+
+        const esActual = valorActual === valorBoton;
+        boton.disabled = esActual;
+
+        if (esActual) {
+            boton.classList.add(`${prefijoClase}--default`);
+            boton.title = `La cuenta ya tiene ${etiquetaTipo} ${valorBoton}`;
+        } else {
+            boton.classList.add(`${prefijoClase}--${valorBoton}`);
+            boton.title = `Cambiar ${etiquetaTipo} a ${valorBoton}`;
+        }
+    }
+
+    function vincularModalCambio({
+        triggersSelector,
+        modalId,
+        formId,
+        inputIdName,
+        inputValorName,
+        detalleId,
+        dataAttrActual,
+        etiquetaTipo,
+        prefijoClase,
+        clasesVariantes,
+        botonesConfig
+    }) {
+        const modal = document.getElementById(modalId);
+        const form = document.getElementById(formId);
+        const inputId = document.getElementById(inputIdName);
+        const inputValor = document.getElementById(inputValorName);
+        const detalle = document.getElementById(detalleId);
+        const triggers = Array.from(document.querySelectorAll(triggersSelector));
+
+        let idActualSeleccionado = "";
+
+        triggers.forEach((trigger) => {
+            trigger.addEventListener("click", () => {
+                const id = trigger.dataset.userId || "";
+                const nombre = trigger.dataset.userNombre || "Usuario";
+                const valorActual = (trigger.dataset[dataAttrActual] || "").toLowerCase().trim();
+
+                idActualSeleccionado = id;
+                if (inputId) inputId.value = id;
+                if (inputValor) inputValor.value = "";
+
+                if (detalle) {
+                    detalle.textContent = `Usuario #${id} (${nombre}) · ${etiquetaTipo[0].toUpperCase() + etiquetaTipo.slice(1)} actual: ${valorActual || "sin definir"}.`;
+                }
+
+                botonesConfig.forEach(({ botonId, valor }) => {
+                    configurarOpcion(
+                        document.getElementById(botonId),
+                        prefijoClase,
+                        clasesVariantes,
+                        valor,
+                        valorActual,
+                        etiquetaTipo
+                    );
+                });
+
+                modal?.showModal();
+            });
+        });
+
+        botonesConfig.forEach(({ botonId, valor }) => {
+            const boton = document.getElementById(botonId);
+            boton?.addEventListener("click", () => {
+                if (boton.disabled || !idActualSeleccionado || !form) return;
+                if (inputId) inputId.value = idActualSeleccionado;
+                if (inputValor) inputValor.value = valor;
+                form.submit();
+            });
+        });
+    }
+
+    vincularModalCambio({
+        triggersSelector: ".badge-rol-trigger",
+        modalId: "modalCambiarRol",
+        formId: "formCambiarRol",
+        inputIdName: "inputIdUsuarioRol",
+        inputValorName: "inputNuevoRol",
+        detalleId: "detalleUsuarioRol",
+        dataAttrActual: "rolActual",
+        etiquetaTipo: "rol",
+        prefijoClase: "etiqueta-rol",
+        clasesVariantes: [
+            "etiqueta-rol--administrador",
+            "etiqueta-rol--medico",
+            "etiqueta-rol--usuario",
+            "etiqueta-rol--default"
+        ],
+        botonesConfig: [
+            { botonId: "btnRolAdministrador", valor: "administrador" },
+            { botonId: "btnRolMedico", valor: "medico" },
+            { botonId: "btnRolUsuario", valor: "usuario" }
+        ]
+    });
+
+    vincularModalCambio({
+        triggersSelector: ".badge-estado-trigger",
+        modalId: "modalCambiarEstado",
+        formId: "formCambiarEstado",
+        inputIdName: "inputIdUsuarioEstado",
+        inputValorName: "inputNuevoEstado",
+        detalleId: "detalleUsuarioEstado",
+        dataAttrActual: "estadoActual",
+        etiquetaTipo: "estado",
+        prefijoClase: "etiqueta-estado",
+        clasesVariantes: [
+            "etiqueta-estado--activo",
+            "etiqueta-estado--congelada",
+            "etiqueta-estado--default"
+        ],
+        botonesConfig: [
+            { botonId: "btnEstadoActivo", valor: "activo" },
+            { botonId: "btnEstadoCongelada", valor: "congelada" }
+        ]
+    });
+});
+</script>
+{% endblock %}

@@ -174,7 +174,111 @@ def historialGeneral():
     return render_template("HistorialGeneral.html")
 @app.route("/historialUsuario/admin")
 def historialUsuarioAdmin():
-    return render_template("HistorialUsuarioAdmin.html")
+    if not session.get("id_usuario") or session.get("rol") != "administrador":
+        return "Acceso denegado.", 403
+
+    cursor = mysql.connection.cursor()
+    sql = """
+        SELECT
+            u.id,
+            u.nombre,
+            u.apellido_p,
+            u.apellido_m,
+            u.correo,
+            u.telefono,
+            r.nombre AS rol,
+            u.estado
+        FROM usuarios u
+        INNER JOIN roles r ON u.id_rol = r.id_rol
+        ORDER BY u.id DESC
+    """
+    cursor.execute(sql)
+    list_users = cursor.fetchall()
+    cursor.close()
+
+    return render_template("HistorialUsuarioAdmin.html", listUsers=list_users)
+
+@app.route("/historialUsuario/admin/estado", methods=["POST"])
+def actualizarEstadoUsuario():
+    if not session.get("id_usuario") or session.get("rol") != "administrador":
+        return "Acceso denegado.", 403
+
+    id_raw = request.form.get("id_usuario", "").strip()
+    nuevo_estado = request.form.get("nuevo_estado", "").strip().lower()
+
+    if not id_raw.isdigit():
+        flash("Identificador de usuario no válido.")
+        return redirect(url_for("historialUsuarioAdmin"))
+
+    if nuevo_estado not in ("activo", "congelada"):
+        flash("Estado de cuenta no permitido.")
+        return redirect(url_for("historialUsuarioAdmin"))
+
+    id_usuario = int(id_raw)
+
+    try:
+        cursor = mysql.connection.cursor()
+        sql = "UPDATE usuarios SET estado = %s WHERE id = %s"
+        cursor.execute(sql, (nuevo_estado, id_usuario))
+        mysql.connection.commit()
+        actualizados = cursor.rowcount
+        cursor.close()
+
+        if actualizados > 0:
+            flash(f"Estado de la cuenta #{id_usuario} actualizado a '{nuevo_estado}'.")
+        else:
+            flash("No se encontró el usuario indicado.")
+    except Exception:
+        mysql.connection.rollback()
+        flash("Ocurrió un error al actualizar el estado de la cuenta.")
+
+    return redirect(url_for("historialUsuarioAdmin"))
+@app.route("/historialUsuario/admin/rol", methods=["POST"])
+def actualizarRolUsuario():
+    if not session.get("id_usuario") or session.get("rol") != "administrador":
+        return "Acceso denegado.", 403
+
+    id_raw = request.form.get("id_usuario", "").strip()
+    nuevo_rol = request.form.get("nuevo_rol", "").strip().lower()
+
+    if not id_raw.isdigit():
+        flash("Identificador de usuario no válido.")
+        return redirect(url_for("historialUsuarioAdmin"))
+
+    if nuevo_rol not in ("administrador", "medico", "usuario"):
+        flash("Rol de cuenta no permitido.")
+        return redirect(url_for("historialUsuarioAdmin"))
+
+    id_usuario = int(id_raw)
+
+    try:
+        cursor = mysql.connection.cursor()
+        cursor.execute("SELECT id_rol FROM roles WHERE nombre = %s", (nuevo_rol,))
+        rol_fila = cursor.fetchone()
+
+        if not rol_fila:
+            cursor.close()
+            flash("El rol seleccionado no existe en el sistema.")
+            return redirect(url_for("historialUsuarioAdmin"))
+
+        id_rol_nuevo = rol_fila[0]
+        cursor.execute(
+            "UPDATE usuarios SET id_rol = %s WHERE id = %s",
+            (id_rol_nuevo, id_usuario)
+        )
+        mysql.connection.commit()
+        actualizados = cursor.rowcount
+        cursor.close()
+
+        if actualizados > 0:
+            flash(f"Rol de la cuenta #{id_usuario} actualizado a '{nuevo_rol}'.")
+        else:
+            flash("No se encontró el usuario indicado.")
+    except Exception:
+        mysql.connection.rollback()
+        flash("Ocurrió un error al actualizar el rol de la cuenta.")
+
+    return redirect(url_for("historialUsuarioAdmin"))
 @app.route("/modificarDatos/admin")
 def modificarDatosAdmin():
     return render_template("ModificarDatosAdmin.html")
