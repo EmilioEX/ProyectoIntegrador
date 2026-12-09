@@ -137,7 +137,7 @@ def _tiene_datos_biomedicos(cursor, id_usuario):
 
 
 def _obtener_lugares(cursor):
-    cursor.execute("SELECT id_lugar, nombre FROM lugares ORDER BY nombre ASC")
+    cursor.execute("SELECT id_lugar, nombre FROM lugares WHERE estado='activo' ORDER BY nombre ASC")
     return [{"id_lugar": fila[0], "nombre": fila[1]} for fila in cursor.fetchall()]
 
 
